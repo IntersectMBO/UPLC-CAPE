@@ -106,7 +106,8 @@ Each submission must include:
    - For compiler-only scenarios: Explanation of how your implementation matches the required algorithm
 
 5. **Source code or external source reference** (Required for compiler-only scenarios; optional for unrestricted scenarios)
-   - For example, `source/` can hold inline source or a README pointing to an external repository
+   - When the source lives in a version-pinned external repository, `source/` holds only `README.md` with links to the pinned source, the path and the build steps. Everything the build needs, build scripts included, lives in the external repository
+   - Put source files into `source/` only when they have no external repository
    - Helps reviewers verify correctness and algorithm compliance
    - For compiler-only scenarios, provide source and compilation instructions as described in [Source Code Reproducibility](#source-code-reproducibility)
    - For unrestricted scenarios, source is not required if proprietary or confidential
@@ -146,7 +147,9 @@ Reproducibility is a core principle of UPLC-CAPE. Reviewers and future users mus
 
 Include source files directly in your submission's `source/` directory.
 
-**When to use:**
+**When to use:** only when the source has no external repository. A copy next to a pinned external reference duplicates the pin and drifts from it.
+
+**Suitable for:**
 
 - Simple, self-contained programs
 - Single-file implementations
@@ -180,7 +183,7 @@ submissions/fibonacci/MyCompiler_1.0.0_myhandle/
 
 ### Option 2: External Repository Reference (Recommended)
 
-Reference a dedicated external repository with version pinning using git tags or commits.
+Reference a dedicated external repository with version pinning using git tags or commits. `source/` then contains only `README.md`; build scripts live in the external repository too.
 
 **When to use:**
 
@@ -267,6 +270,7 @@ For compiler-only scenarios, `source_available` must be `true`. External referen
 - ❌ **Including source without build instructions**: Viewers won't be able to reproduce compilation
 - ❌ **Mixing submission source with unrelated code**: Use dedicated repository or clear path structure
 - ❌ **Omitting version information**: Always include tags or commit hashes for external repositories
+- ❌ **Copying pinned source into `source/`**: The copy duplicates the external reference and drifts from it
 
 ### Quick Reference: When to Use Each Approach
 
@@ -277,6 +281,7 @@ For compiler-only scenarios, `source_available` must be `true`. External referen
 | **Multiple Submissions** | One-off submission | Series of related submissions |
 | **Repository Size** | Small source files | Large codebase |
 | **Maintenance** | Self-contained | Centralized updates |
+| **Files in `source/`** | Source files and `README.md` | Only `README.md` |
 | **Recommendation** | Good for simple cases | **Preferred for most cases** |
 
 ---

@@ -233,7 +233,7 @@ The output includes formatted metrics, best value indicators, and submission met
        "source_available": true,
        "source_repository": "https://github.com/myorg/mycompiler-submissions",
        "source_commit_hash": "9876543210fedcba9876543210fedcba98765432",
-       "implementation_notes": "Optimized recursive implementation using memoization. See source/ directory for full code and build instructions."
+       "implementation_notes": "Optimized recursive implementation using memoization. See source/README.md for the pinned source and build instructions."
      }
    }
    ```

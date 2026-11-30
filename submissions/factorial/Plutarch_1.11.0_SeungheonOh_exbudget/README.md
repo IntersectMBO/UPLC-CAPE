@@ -29,7 +29,7 @@ The key difference from the size-optimized variant is that this version duplicat
 
 ## Source Files
 
-- `source/Main.hs` - Plutarch implementation with custom combinators
+- [source/README.md](source/README.md) - Plutarch implementation with custom combinators, pinned in Unisay/plutarch-cape-submissions
 - `source/README.md` - Reproducibility instructions
 - `factorial_exbudget.uplc` - Compiled UPLC program
 

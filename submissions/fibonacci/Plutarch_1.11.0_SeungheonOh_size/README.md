@@ -26,7 +26,7 @@ This size-optimized variant prioritizes:
 
 ## Source Files
 
-- `source/Main.hs` - Plutarch implementation with custom combinators
+- [source/README.md](source/README.md) - Plutarch implementation with custom combinators, pinned in Unisay/plutarch-cape-submissions
 - `source/README.md` - Reproducibility instructions
 - `fibonacci_size.uplc` - Compiled UPLC program
 

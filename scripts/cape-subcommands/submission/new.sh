@@ -180,7 +180,7 @@ sed -e "s/<scenario>/$SCENARIO/g" -e "s/<submission-id>/$SUBMISSION_FOLDER/g" \
 
 # Create optional directories
 mkdir -p "$SUBMISSION_PATH/source"
-echo "# Optional: Place your source code files here" > "$SUBMISSION_PATH/source/.gitkeep"
+echo "# Add README.md with the pinned source reference (see doc/submission-guide.md)" > "$SUBMISSION_PATH/source/.gitkeep"
 
 echo "✅ Submission folder initialized successfully!"
 echo "📂 Path: $SUBMISSION_PATH"
@@ -196,4 +196,4 @@ echo "4. Edit README.md with implementation notes"
 if [ -n "$VARIANT" ]; then
   echo "5. Document optimization approach for variant '$VARIANT'"
 fi
-echo "$([ -n "$VARIANT" ] && echo '6' || echo '5'). (Optional) Add source code to source/ directory"
+echo "$([ -n "$VARIANT" ] && echo '6' || echo '5'). Add source/README.md: a pinned source reference, or build steps next to inline source that has no external repository (required for compiler-only scenarios)"

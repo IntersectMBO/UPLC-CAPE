@@ -30,7 +30,7 @@ This implementation strictly follows the prescribed naive recursive algorithm fr
 
 ## Source Files
 
-- `source/Main.hs` - Plutarch implementation
+- [source/README.md](source/README.md) - Plutarch implementation, pinned in Unisay/plutarch-cape-submissions
 - `source/README.md` - Reproducibility instructions
 - `factorial_naive_recursion.uplc` - Compiled UPLC program
 
