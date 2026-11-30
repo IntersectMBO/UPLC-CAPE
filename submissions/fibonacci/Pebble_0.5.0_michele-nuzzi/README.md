@@ -20,4 +20,4 @@
 
 ## Notes
 
-The Pebble `for` loop lowers to a single tail-recursive UPLC function. The artifact uses UPLC 1.2 `case`/`constr` (builtin casing) and therefore requires protocol version 11 (van Rossem); the header stays `1.1.0` per the scenario constraints, matching the other casing submissions in the suite. Negative inputs return the input itself, as the harness expects (`fib(-1) = -1`).
+The Pebble `for` loop lowers to a single tail-recursive UPLC function. The artifact uses UPLC 1.1.0 `case`/`constr`, including `case` on the built-in Bool returned by `lessThanInteger`, which requires protocol version 11 (van Rossem). Negative inputs return the input itself, as the harness expects (`fib(-1) = -1`).

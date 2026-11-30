@@ -20,4 +20,4 @@
 
 ## Notes
 
-The Pebble `for` loop lowers to a single tail-recursive UPLC function. The artifact uses UPLC 1.2 `case`/`constr` (builtin casing) and therefore requires protocol version 11 (van Rossem). Inputs `n <= 0` return 1, as the scenario specifies.
+The Pebble `for` loop lowers to a single tail-recursive UPLC function. The artifact uses UPLC 1.1.0 `case`/`constr`, including `case` on the built-in Bool returned by `lessThanEqualsInteger`, which requires protocol version 11 (van Rossem). Inputs `n <= 0` return 1, as the scenario specifies.

@@ -1,24 +1,54 @@
-# factorial Pebble 0.5.0 source
+# Pebble Factorial Implementation
 
-**Repository**: <https://github.com/HarmonicLabs/pebble>
+**Source Code**: [factorial.pebble](https://github.com/Unisay/pebble-cape-submissions/blob/ac5e4f9ce5496498d2f353f6b08d1d2ec5af81f8/benchmarks/factorial/factorial.pebble)
 
-**Tag**: `v0.5.0`
+**Repository**: <https://github.com/Unisay/pebble-cape-submissions>
 
-**Commit**: `4e0e403b81bd18033b55529eea3337747c06807c`
+**Branch**: `pebble-0.5.0`
 
-**Path**: `examples/uplc-cape/src/factorial.pebble` (vendored in this directory)
+**Commit**: `ac5e4f9ce5496498d2f353f6b08d1d2ec5af81f8`
 
-## Reproducing the compilation
+**Path**: `benchmarks/factorial/factorial.pebble`
 
-```bash
-git clone https://github.com/HarmonicLabs/pebble pebble
-cd pebble
-git checkout 4e0e403b81bd18033b55529eea3337747c06807c
-npm i -g @harmoniclabs/pebble-cli@0.5.0
-cd examples/uplc-cape
-pebble export --function-name factorial --entry ./src/factorial.pebble
-mv out/out.flat out/factorial.flat
-pebble uplc pretty --canonical -i ./out/factorial.flat -o ./out/factorial.uplc
-```
+This submission uses Pebble compiler version 0.5.0 (`@harmoniclabs/pebble-cli` pinned to exactly `0.5.0` in `package.json`, with the dependency tree locked in `bun.lock`). The source is Michele Nuzzi's `examples/uplc-cape/src/factorial.pebble` from HarmonicLabs/pebble at `v0.5.0` (`4e0e403b81bd18033b55529eea3337747c06807c`), copied unchanged.
 
-The resulting `out/factorial.uplc` is the submitted program; the committed artifact is the same program laid out by this repository's `pretty-uplc` formatter (`treefmt`).
+## Reproducing the Compilation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Unisay/pebble-cape-submissions
+   cd pebble-cape-submissions
+   ```
+
+2. Check out the specific commit:
+
+   ```bash
+   git checkout ac5e4f9ce5496498d2f353f6b08d1d2ec5af81f8
+   ```
+
+3. Enter the Nix development environment:
+
+   ```bash
+   nix develop
+   ```
+
+4. Install dependencies:
+
+   ```bash
+   bun install --frozen-lockfile
+   ```
+
+5. Build the benchmark:
+
+   ```bash
+   bun run compile:factorial
+   ```
+
+6. Format the output with UPLC-CAPE's `pretty-uplc`, pinned to the UPLC-CAPE commit this submission was checked against. Run it in the same directory; it rewrites the file in place:
+
+   ```bash
+   nix run github:IntersectMBO/UPLC-CAPE/cd4fd32abe25ddd20b3fdf1b2cb7505a45dee59f#pretty-uplc -- benchmarks/factorial/factorial.uplc
+   ```
+
+   The result equals `factorial.uplc` in this submission.
