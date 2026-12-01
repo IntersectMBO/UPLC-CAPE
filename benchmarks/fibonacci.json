@@ -1,6 +1,6 @@
 {
   "benchmark": "fibonacci",
-  "generated_at": "2026-12-01T14:52:20Z",
+  "generated_at": "2026-12-01T14:58:19Z",
   "positive_cases": [
     "fibonacci_0",
     "fibonacci_1",
@@ -430,6 +430,174 @@
         "block_cpu_budget_pct": 0.306483265,
         "scripts_per_tx": 49,
         "scripts_per_block": 217,
+        "excluded_count": 0,
+        "excluded_cpu_sum": 0,
+        "excluded_mem_sum": 0
+      }
+    },
+    {
+      "timestamp": "2026-10-26T17:14:18Z",
+      "compiler": "Pebble",
+      "version": "0.5.0",
+      "user": "Michele Nuzzi",
+      "variant": "default",
+      "submission_dir": "Pebble_0.5.0_michele-nuzzi",
+      "min_protocol_version": 11,
+      "positive_evaluations": [
+        {
+          "name": "fibonacci_0",
+          "cpu_units": 333390,
+          "memory_units": 1901
+        },
+        {
+          "name": "fibonacci_1",
+          "cpu_units": 333390,
+          "memory_units": 1901
+        },
+        {
+          "name": "fibonacci_2",
+          "cpu_units": 1471480,
+          "memory_units": 7207
+        },
+        {
+          "name": "fibonacci_3",
+          "cpu_units": 2069733,
+          "memory_units": 9412
+        },
+        {
+          "name": "fibonacci_5",
+          "cpu_units": 3266239,
+          "memory_units": 13822
+        },
+        {
+          "name": "fibonacci_8",
+          "cpu_units": 5060998,
+          "memory_units": 20437
+        },
+        {
+          "name": "fibonacci_10",
+          "cpu_units": 6257504,
+          "memory_units": 24847
+        },
+        {
+          "name": "fibonacci_15",
+          "cpu_units": 9248769,
+          "memory_units": 35872
+        },
+        {
+          "name": "fibonacci_20",
+          "cpu_units": 12240034,
+          "memory_units": 46897
+        },
+        {
+          "name": "fibonacci_25",
+          "cpu_units": 15231299,
+          "memory_units": 57922
+        },
+        {
+          "name": "fibonacci_negative",
+          "cpu_units": 333390,
+          "memory_units": 1901
+        }
+      ],
+      "metrics": {
+        "cpu_units": 55846226,
+        "memory_units": 222119,
+        "script_size_bytes": 75,
+        "term_size": 61,
+        "execution_fee_lovelace": 16843,
+        "reference_script_fee_lovelace": 1125,
+        "total_fee_lovelace": 17968,
+        "tx_memory_budget_pct": 0.35104242424242427,
+        "tx_cpu_budget_pct": 0.15231298999999998,
+        "block_memory_budget_pct": 0.08044722222222223,
+        "block_cpu_budget_pct": 0.07615649499999999,
+        "scripts_per_tx": 284,
+        "scripts_per_block": 1243,
+        "excluded_count": 0,
+        "excluded_cpu_sum": 0,
+        "excluded_mem_sum": 0
+      }
+    },
+    {
+      "timestamp": "2026-11-30T15:34:43Z",
+      "compiler": "Pebble",
+      "version": "0.6.0",
+      "user": "Michele Nuzzi",
+      "variant": "default",
+      "submission_dir": "Pebble_0.6.0_michele-nuzzi",
+      "min_protocol_version": 11,
+      "positive_evaluations": [
+        {
+          "name": "fibonacci_0",
+          "cpu_units": 333390,
+          "memory_units": 1901
+        },
+        {
+          "name": "fibonacci_1",
+          "cpu_units": 333390,
+          "memory_units": 1901
+        },
+        {
+          "name": "fibonacci_2",
+          "cpu_units": 1375480,
+          "memory_units": 6607
+        },
+        {
+          "name": "fibonacci_3",
+          "cpu_units": 1973733,
+          "memory_units": 8812
+        },
+        {
+          "name": "fibonacci_5",
+          "cpu_units": 3170239,
+          "memory_units": 13222
+        },
+        {
+          "name": "fibonacci_8",
+          "cpu_units": 4964998,
+          "memory_units": 19837
+        },
+        {
+          "name": "fibonacci_10",
+          "cpu_units": 6161504,
+          "memory_units": 24247
+        },
+        {
+          "name": "fibonacci_15",
+          "cpu_units": 9152769,
+          "memory_units": 35272
+        },
+        {
+          "name": "fibonacci_20",
+          "cpu_units": 12144034,
+          "memory_units": 46297
+        },
+        {
+          "name": "fibonacci_25",
+          "cpu_units": 15135299,
+          "memory_units": 57322
+        },
+        {
+          "name": "fibonacci_negative",
+          "cpu_units": 333390,
+          "memory_units": 1901
+        }
+      ],
+      "metrics": {
+        "cpu_units": 55078226,
+        "memory_units": 217319,
+        "script_size_bytes": 70,
+        "term_size": 55,
+        "execution_fee_lovelace": 16511,
+        "reference_script_fee_lovelace": 1050,
+        "total_fee_lovelace": 17561,
+        "tx_memory_budget_pct": 0.3474060606060606,
+        "tx_cpu_budget_pct": 0.15135299000000002,
+        "block_memory_budget_pct": 0.07961388888888889,
+        "block_cpu_budget_pct": 0.07567649500000001,
+        "scripts_per_tx": 287,
+        "scripts_per_block": 1256,
         "excluded_count": 0,
         "excluded_cpu_sum": 0,
         "excluded_mem_sum": 0

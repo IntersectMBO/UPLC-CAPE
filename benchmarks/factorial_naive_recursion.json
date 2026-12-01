@@ -1,6 +1,6 @@
 {
   "benchmark": "factorial_naive_recursion",
-  "generated_at": "2026-12-01T14:52:18Z",
+  "generated_at": "2026-12-01T14:58:16Z",
   "positive_cases": [
     "factorial_0",
     "factorial_1",
@@ -325,6 +325,85 @@
         "block_cpu_budget_pct": 0.031994009999999996,
         "scripts_per_tx": 747,
         "scripts_per_block": 3125,
+        "excluded_count": 0,
+        "excluded_cpu_sum": 0,
+        "excluded_mem_sum": 0
+      }
+    },
+    {
+      "timestamp": "2026-11-30T15:34:39Z",
+      "compiler": "Pebble",
+      "version": "0.6.0",
+      "user": "Michele Nuzzi",
+      "variant": "default",
+      "submission_dir": "Pebble_0.6.0_michele-nuzzi",
+      "min_protocol_version": 11,
+      "positive_evaluations": [
+        {
+          "name": "factorial_0",
+          "cpu_units": 429390,
+          "memory_units": 2501
+        },
+        {
+          "name": "factorial_1",
+          "cpu_units": 922841,
+          "memory_units": 4106
+        },
+        {
+          "name": "factorial_2",
+          "cpu_units": 1416292,
+          "memory_units": 5711
+        },
+        {
+          "name": "factorial_3",
+          "cpu_units": 1909743,
+          "memory_units": 7316
+        },
+        {
+          "name": "factorial_4",
+          "cpu_units": 2403194,
+          "memory_units": 8921
+        },
+        {
+          "name": "factorial_5",
+          "cpu_units": 2896645,
+          "memory_units": 10526
+        },
+        {
+          "name": "factorial_8",
+          "cpu_units": 4376998,
+          "memory_units": 15341
+        },
+        {
+          "name": "factorial_10",
+          "cpu_units": 5363900,
+          "memory_units": 18551
+        },
+        {
+          "name": "factorial_12",
+          "cpu_units": 6350802,
+          "memory_units": 21761
+        },
+        {
+          "name": "factorial_negative",
+          "cpu_units": 429390,
+          "memory_units": 2501
+        }
+      ],
+      "metrics": {
+        "cpu_units": 26499195,
+        "memory_units": 97235,
+        "script_size_bytes": 41,
+        "term_size": 33,
+        "execution_fee_lovelace": 7522,
+        "reference_script_fee_lovelace": 615,
+        "total_fee_lovelace": 8137,
+        "tx_memory_budget_pct": 0.13188484848484847,
+        "tx_cpu_budget_pct": 0.06350802,
+        "block_memory_budget_pct": 0.030223611111111107,
+        "block_cpu_budget_pct": 0.03175401,
+        "scripts_per_tx": 758,
+        "scripts_per_block": 3149,
         "excluded_count": 0,
         "excluded_cpu_sum": 0,
         "excluded_mem_sum": 0
