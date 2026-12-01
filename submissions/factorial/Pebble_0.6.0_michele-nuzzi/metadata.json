@@ -1,0 +1,27 @@
+{
+  "compiler": {
+    "name": "Pebble",
+    "version": "0.6.0",
+    "commit_hash": "4374aea5e466396ce524dcf7dffa348adf7c75f9"
+  },
+  "compilation_config": {
+    "optimization_level": "default",
+    "target": "uplc",
+    "flags": [],
+    "min_protocol_version": 11
+  },
+  "contributors": [
+    {
+      "name": "Michele Nuzzi",
+      "organization": "Harmonic Labs",
+      "contact": "michele@harmoniclabs.tech"
+    }
+  ],
+  "submission": {
+    "date": "2026-11-30T00:00:00Z",
+    "source_available": true,
+    "source_repository": "https://github.com/Unisay/pebble-cape-submissions",
+    "source_commit_hash": "3ae5aefaea71d4cdfbaf8c893f406242ca0d5730",
+    "implementation_notes": "Iterative accumulator factorial compiled with Pebble 0.6.0 default settings (source: benchmarks/factorial/factorial.pebble, Michele Nuzzi's examples/uplc-cape source from HarmonicLabs/pebble). The compiler lowers the for-loop to a single tail-recursive UPLC function using UPLC 1.1.0 case/constr; it cases on the built-in Bool returned by an integer comparison, so the artifact requires protocol version 11 (van Rossem), live on mainnet since 2026-07-18."
+  }
+}

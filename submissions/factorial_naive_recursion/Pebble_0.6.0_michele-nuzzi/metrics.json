@@ -1,0 +1,127 @@
+{
+  "evaluations": [
+    {
+      "cpu_units": 429390,
+      "description": "Factorial of 0 should return 1 (mathematical definition)",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 2501,
+      "name": "factorial_0"
+    },
+    {
+      "cpu_units": 922841,
+      "description": "Factorial of 1 should return 1",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 4106,
+      "name": "factorial_1"
+    },
+    {
+      "cpu_units": 1416292,
+      "description": "Factorial of 2 should return 2",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 5711,
+      "name": "factorial_2"
+    },
+    {
+      "cpu_units": 1909743,
+      "description": "Factorial of 3 should return 6",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 7316,
+      "name": "factorial_3"
+    },
+    {
+      "cpu_units": 2403194,
+      "description": "Factorial of 4 should return 24",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 8921,
+      "name": "factorial_4"
+    },
+    {
+      "cpu_units": 2896645,
+      "description": "Factorial of 5 should return 120",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 10526,
+      "name": "factorial_5"
+    },
+    {
+      "cpu_units": 4376998,
+      "description": "Factorial of 8 should return 40320",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 15341,
+      "name": "factorial_8"
+    },
+    {
+      "cpu_units": 5363900,
+      "description": "Factorial of 10 should return 3628800 (original benchmark target)",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 18551,
+      "name": "factorial_10"
+    },
+    {
+      "cpu_units": 6350802,
+      "description": "Factorial of 12 should return 479001600",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 21761,
+      "name": "factorial_12"
+    },
+    {
+      "cpu_units": 429390,
+      "description": "Factorial of negative number should return 1 based on current implementation (n <= 0 case)",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 2501,
+      "name": "factorial_negative"
+    }
+  ],
+  "execution_environment": {
+    "evaluator": "PlutusTx.Eval-1.63.0.0"
+  },
+  "measurements": {
+    "block_cpu_budget_pct": 0.03175401,
+    "block_memory_budget_pct": 0.030223611111111107,
+    "cpu_units": {
+      "maximum": 6350802,
+      "median": 2156468,
+      "minimum": 429390,
+      "sum": 26499195
+    },
+    "excluded": {
+      "count": 0,
+      "cpu_units": {
+        "maximum": 0,
+        "sum": 0
+      },
+      "memory_units": {
+        "maximum": 0,
+        "sum": 0
+      }
+    },
+    "execution_fee_lovelace": 7522,
+    "memory_units": {
+      "maximum": 21761,
+      "median": 8118,
+      "minimum": 2501,
+      "sum": 97235
+    },
+    "reference_script_fee_lovelace": 615,
+    "script_size_bytes": 41,
+    "scripts_per_block": 3149,
+    "scripts_per_tx": 758,
+    "term_size": 33,
+    "total_fee_lovelace": 8137,
+    "tx_cpu_budget_pct": 0.06350802,
+    "tx_memory_budget_pct": 0.13188484848484847
+  },
+  "scenario": "factorial_naive_recursion",
+  "timestamp": "2026-11-30T15:34:39Z",
+  "version": "2.0.0",
+  "notes": "Generated using UPLC-CAPE measure tool"
+}
