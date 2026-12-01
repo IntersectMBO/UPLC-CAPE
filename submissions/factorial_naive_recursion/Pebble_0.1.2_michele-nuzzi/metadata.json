@@ -5,7 +5,7 @@
     "commit_hash": "40887038e5d00f171e4684f4c456ffd468008445"
   },
   "compilation_config": {
-    "optimization_level": "none",
+    "optimization_level": "default",
     "target": "uplc",
     "flags": []
   },
