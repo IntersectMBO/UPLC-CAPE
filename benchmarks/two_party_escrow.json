@@ -1,6 +1,6 @@
 {
   "benchmark": "two_party_escrow",
-  "generated_at": "2026-11-27T16:24:24Z",
+  "generated_at": "2026-12-01T14:52:28Z",
   "positive_cases": [
     "deposit_successful",
     "accept_successful",
