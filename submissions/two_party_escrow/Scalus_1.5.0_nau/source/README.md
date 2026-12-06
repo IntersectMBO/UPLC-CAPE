@@ -4,7 +4,7 @@
 
 **Commit**: `7f0d171797f0d705fef5bef38caa968116b45e65`
 
-**Path**: `scalus-examples/jvm/src/main/scala/scalus/examples/cape/twopartyescrow/TwoPartyEscrowValidator.scala`
+**Path**: [`scalus-examples/jvm/src/main/scala/scalus/examples/cape/twopartyescrow/TwoPartyEscrowValidator.scala`](https://github.com/scalus3/scalus/blob/7f0d171797f0d705fef5bef38caa968116b45e65/scalus-examples/jvm/src/main/scala/scalus/examples/cape/twopartyescrow/TwoPartyEscrowValidator.scala)
 
 ## Build
 

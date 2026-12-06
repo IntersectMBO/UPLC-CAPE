@@ -106,7 +106,7 @@ Each submission must include:
    - For compiler-only scenarios: Explanation of how your implementation matches the required algorithm
 
 5. **Source code or external source reference** (Required for compiler-only scenarios; optional for unrestricted scenarios)
-   - When the source lives in a version-pinned external repository, `source/` holds only `README.md` with links to the pinned source, the path and the build steps. Everything the build needs, build scripts included, lives in the external repository
+   - When the source lives in a version-pinned external repository, `source/` holds only `README.md` with links to the pinned source, the path and the build steps. Everything the build needs, build scripts included, lives in version-pinned external repositories, and the README links each one at its pinned commit
    - Put source files into `source/` only when they have no external repository
    - Helps reviewers verify correctness and algorithm compliance
    - For compiler-only scenarios, provide source and compilation instructions as described in [Source Code Reproducibility](#source-code-reproducibility)
@@ -183,7 +183,7 @@ submissions/fibonacci/MyCompiler_1.0.0_myhandle/
 
 ### Option 2: External Repository Reference (Recommended)
 
-Reference a dedicated external repository with version pinning using git tags or commits. `source/` then contains only `README.md`; build scripts live in the external repository too.
+Reference a dedicated external repository with version pinning using git tags or commits. `source/` then contains only `README.md`; build scripts live in a version-pinned external repository too, which may differ from the source repository. The README pins every repository it uses.
 
 **When to use:**
 
