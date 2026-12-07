@@ -2,13 +2,17 @@
   "version": "3.0.0",
   "description": "Test cases for linear vesting smart contract validator",
   "data_structures": {
+    "vesting_script_hash": {
+      "type": "builtin_data",
+      "value": "B #11111111111111111111111111111111111111111111111111111111"
+    },
     "beneficiary_pubkey": {
       "type": "builtin_data",
-      "value": "B #aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "value": "B #aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "impostor_pubkey": {
       "type": "builtin_data",
-      "value": "B #cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      "value": "B #cccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
     },
     "currency_symbol_raw": {
       "type": "builtin_data",
@@ -20,11 +24,11 @@
     },
     "vesting_datum": {
       "type": "builtin_data",
-      "value": "Constr 0 [Constr 0 [Constr 0 [B #aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa], Constr 1 []], Constr 0 [B #dddddddddddddddddddddddddddddddddddddddddddddddddddddddd, B #76657374], I 1000, I 0, I 100, I 10, I 10]"
+      "value": "Constr 0 [Constr 0 [Constr 0 [B #aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa], Constr 1 []], Constr 0 [B #dddddddddddddddddddddddddddddddddddddddddddddddddddddddd, B #76657374], I 1000, I 0, I 100, I 10, I 10]"
     },
     "modified_vesting_datum": {
       "type": "builtin_data",
-      "value": "Constr 0 [Constr 0 [Constr 0 [B #aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa], Constr 1 []], Constr 0 [B #dddddddddddddddddddddddddddddddddddddddddddddddddddddddd, B #76657374], I 2000, I 0, I 100, I 10, I 10]"
+      "value": "Constr 0 [Constr 0 [Constr 0 [B #aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa], Constr 1 []], Constr 0 [B #dddddddddddddddddddddddddddddddddddddddddddddddddddddddd, B #76657374], I 2000, I 0, I 100, I 10, I 10]"
     },
     "successful_partial_unlock": {
       "type": "script_context",
@@ -49,7 +53,7 @@
           },
           {
             "op": "add_input_utxo",
-            "utxo_ref": "3333333333333333333333333333333333333333333333333333333333333333:0",
+            "utxo_ref": "#3333333333333333333333333333333333333333333333333333333333333333:0",
             "value": {
               "lovelace": 2000000,
               "assets": [
@@ -67,7 +71,7 @@
             "op": "add_output_utxo",
             "address": {
               "type": "script",
-              "script_hash": "1111111111111111111111111111111111111111111111111111111111"
+              "script_hash": "@vesting_script_hash"
             },
             "value": {
               "lovelace": 2000000,
@@ -107,7 +111,7 @@
           },
           {
             "op": "add_input_utxo",
-            "utxo_ref": "3333333333333333333333333333333333333333333333333333333333333333:0",
+            "utxo_ref": "#3333333333333333333333333333333333333333333333333333333333333333:0",
             "value": {
               "lovelace": 2000000,
               "assets": [
@@ -161,10 +165,14 @@
                 "from_time": 50
               },
               {
+                "op": "remove_output_utxo",
+                "index": 0
+              },
+              {
                 "op": "add_output_utxo",
                 "address": {
                   "type": "script",
-                  "script_hash": "1111111111111111111111111111111111111111111111111111111111"
+                  "script_hash": "@vesting_script_hash"
                 },
                 "value": {
                   "lovelace": 2000000,
@@ -201,10 +209,14 @@
                 "from_time": 91
               },
               {
+                "op": "remove_output_utxo",
+                "index": 0
+              },
+              {
                 "op": "add_output_utxo",
                 "address": {
                   "type": "script",
-                  "script_hash": "1111111111111111111111111111111111111111111111111111111111"
+                  "script_hash": "@vesting_script_hash"
                 },
                 "value": {
                   "lovelace": 2000000,
@@ -241,10 +253,14 @@
                 "from_time": 25
               },
               {
+                "op": "remove_output_utxo",
+                "index": 0
+              },
+              {
                 "op": "add_output_utxo",
                 "address": {
                   "type": "script",
-                  "script_hash": "1111111111111111111111111111111111111111111111111111111111"
+                  "script_hash": "@vesting_script_hash"
                 },
                 "value": {
                   "lovelace": 2000000,
@@ -491,10 +507,14 @@
             "baseline": "@successful_partial_unlock",
             "patches": [
               {
+                "op": "remove_output_utxo",
+                "index": 0
+              },
+              {
                 "op": "add_output_utxo",
                 "address": {
                   "type": "script",
-                  "script_hash": "1111111111111111111111111111111111111111111111111111111111"
+                  "script_hash": "@vesting_script_hash"
                 },
                 "value": {
                   "lovelace": 2000000,
@@ -526,10 +546,14 @@
             "baseline": "@successful_partial_unlock",
             "patches": [
               {
+                "op": "remove_output_utxo",
+                "index": 0
+              },
+              {
                 "op": "add_output_utxo",
                 "address": {
                   "type": "script",
-                  "script_hash": "1111111111111111111111111111111111111111111111111111111111"
+                  "script_hash": "@vesting_script_hash"
                 },
                 "value": {
                   "lovelace": 2000000,
@@ -561,10 +585,14 @@
             "baseline": "@successful_partial_unlock",
             "patches": [
               {
+                "op": "remove_output_utxo",
+                "index": 0
+              },
+              {
                 "op": "add_output_utxo",
                 "address": {
                   "type": "script",
-                  "script_hash": "1111111111111111111111111111111111111111111111111111111111"
+                  "script_hash": "@vesting_script_hash"
                 },
                 "value": {
                   "lovelace": 2000000,
@@ -596,10 +624,14 @@
             "baseline": "@successful_partial_unlock",
             "patches": [
               {
+                "op": "remove_output_utxo",
+                "index": 0
+              },
+              {
                 "op": "add_output_utxo",
                 "address": {
                   "type": "script",
-                  "script_hash": "1111111111111111111111111111111111111111111111111111111111"
+                  "script_hash": "@vesting_script_hash"
                 },
                 "value": {
                   "lovelace": 2000000,
@@ -631,10 +663,14 @@
             "baseline": "@successful_partial_unlock",
             "patches": [
               {
+                "op": "remove_output_utxo",
+                "index": 0
+              },
+              {
                 "op": "add_output_utxo",
                 "address": {
                   "type": "script",
-                  "script_hash": "1111111111111111111111111111111111111111111111111111111111"
+                  "script_hash": "@vesting_script_hash"
                 },
                 "value": {
                   "lovelace": 2000000,
@@ -666,10 +702,14 @@
             "baseline": "@successful_partial_unlock",
             "patches": [
               {
+                "op": "remove_output_utxo",
+                "index": 0
+              },
+              {
                 "op": "add_output_utxo",
                 "address": {
                   "type": "script",
-                  "script_hash": "1111111111111111111111111111111111111111111111111111111111"
+                  "script_hash": "@vesting_script_hash"
                 },
                 "value": {
                   "lovelace": 2000000,
@@ -701,7 +741,7 @@
             "patches": [
               {
                 "op": "add_input_utxo",
-                "utxo_ref": "4444444444444444444444444444444444444444444444444444444444444444:0",
+                "utxo_ref": "#4444444444444444444444444444444444444444444444444444444444444444:0",
                 "value": {
                   "lovelace": 2000000,
                   "assets": [

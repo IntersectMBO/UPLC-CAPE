@@ -28,8 +28,8 @@ Implement an HTLC validator and compile it as a **fully-applied UPLC program** t
    - `Refund` (redeemer = 1()): Payer reclaims funds after the timeout has passed
 
 2. **Fixed Parameters**: The following parameters must be carried on-chain via the inline datum:
-   - **Payer PubKeyHash**: `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`
-   - **Recipient PubKeyHash**: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`
+   - **Payer PubKeyHash**: `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb`
+   - **Recipient PubKeyHash**: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`
    - **Secret Hash** (SHA-256 of preimage `#deadbeef`): `5f78c33274e43fa9de5659265c1d917e25c03722dcb0b8d27db8d5feaa813953`
    - **Timeout**: 100 (POSIX timestamp)
 
@@ -63,7 +63,7 @@ When testing this validator, the test framework uses generic dummy constants for
 
 **Script Input (UTXO Being Spent):**
 
-- **Script Hash**: `1111111111111111111111111111111111111111111111111111111111` (generic test identifier)
+- **Script Hash**: `11111111111111111111111111111111111111111111111111111111` (generic test identifier)
 - **Transaction ID**: `3333333333333333333333333333333333333333333333333333333333333333`
 - **Output Index**: `0`
 
@@ -220,13 +220,13 @@ The HTLC tests rely on a consistent set of fixed constants to ensure reproducibl
 
 **Public Key Hashes:**
 
-- **Payer PubKeyHash**: `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` (32 bytes)
-- **Recipient PubKeyHash**: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` (32 bytes)
-- **Impostor PubKeyHash**: `cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc` (32 bytes) — used in wrong-signature test scenarios
+- **Payer PubKeyHash**: `bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb` (28 bytes)
+- **Recipient PubKeyHash**: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` (28 bytes)
+- **Impostor PubKeyHash**: `cccccccccccccccccccccccccccccccccccccccccccccccccccccccc` (28 bytes) — used in wrong-signature test scenarios
 
 **Script Hash:**
 
-- **Test Script Hash**: `1111111111111111111111111111111111111111111111111111111111` (28 bytes)
+- **Test Script Hash**: `11111111111111111111111111111111111111111111111111111111` (28 bytes)
 
 ### Transaction References
 

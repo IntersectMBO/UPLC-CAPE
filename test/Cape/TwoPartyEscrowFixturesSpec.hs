@@ -605,6 +605,18 @@ spec = do
             `shouldBe` V3.scriptContextTxInfo (contextOf spending)
 
   describe "two_party_escrow fixtures" do
+    forM_ ["accept_successful", "refund_successful"] \name ->
+      it (toString name <> " spends output zero of deposit_successful") do
+        let deposit = V3.scriptContextTxInfo (contextOf "deposit_successful")
+            spending = contextOf name
+            ref = V3.TxOutRef (V3.txInfoId deposit) 0
+            inputs = V3.txInfoInputs (V3.scriptContextTxInfo spending)
+        case V3.scriptContextScriptInfo spending of
+          V3.SpendingScript ownRef _ -> ownRef `shouldBe` ref
+          _ -> expectationFailure "Expected spending purpose"
+        fmap V3.txInInfoResolved (find ((== ref) . V3.txInInfoOutRef) inputs)
+          `shouldBe` listToMaybe (V3.txInfoOutputs deposit)
+
     it "measures the five executions of the lifecycle and nothing else" $
       (tcName <$> tsMeasurements suite)
         `shouldBe` [ "deposit_successful"

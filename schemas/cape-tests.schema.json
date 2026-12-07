@@ -317,7 +317,7 @@
             },
             "address": {
               "$ref": "#/$defs/address_spec",
-              "description": "Address of the input. Omitted: the placeholder script address when is_own_input is true, an empty public key hash otherwise."
+              "description": "Address of the input. Omitted: the placeholder script address when is_own_input is true, a placeholder 28-byte public key hash otherwise."
             },
             "value": {
               "$ref": "#/$defs/value_spec"
@@ -460,7 +460,7 @@
         },
         {
           "type": "object",
-          "description": "Replace the redeemers of the transaction: the map that every script of the transaction sees, in the given order. Independent of set_redeemer, which sets the redeemer of the script under test.",
+          "description": "Replace the redeemers of the transaction: the map that every script of the transaction sees, in ledger order. The running purpose uses the value from set_redeemer.",
           "properties": {
             "op": { "const": "set_redeemers" },
             "redeemers": {

@@ -63,11 +63,15 @@ patchedContext dataStructures patchesJson = do
   let testInput =
         (emptyInput ScriptContext)
           { tiScriptContext =
-              Just (ScriptContextSpec (DirectBaseline SpendingBaseline) patches)
+              Just
+                (ScriptContextSpec (DirectBaseline SpendingBaseline) (testOwnInput : patches))
           }
   resolveTestInput "" (mkSuite (Just dataStructures)) testInput >>= \case
     ResolvedBuiltinData contextData -> pure (V3.unsafeFromBuiltinData contextData)
     ResolvedUplc t -> error ("expected ResolvedBuiltinData, got ResolvedUplc " <> t)
+
+testOwnInput :: PatchOperationSpec
+testOwnInput = AddInputUTXOSpec "#33:0" Nothing (ValueSpec 2000000 []) True Nothing Nothing
 
 -- | Helper: the inputs of a context, in their order in the transaction.
 contextInputs :: V3.ScriptContext -> [V3.TxInInfo]
@@ -124,7 +128,7 @@ spec = do
                     Just
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
-                        , scsPatches = [AddSignatureSpec "deadbeef"]
+                        , scsPatches = testOwnInput : [AddSignatureSpec "deadbeef"]
                         }
                 }
         result <- resolveTestInput "" (mkSuite Nothing) testInput
@@ -137,7 +141,7 @@ spec = do
                     Just
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
-                        , scsPatches = [SetRedeemerSpec (Json.String "I 42")]
+                        , scsPatches = testOwnInput : [SetRedeemerSpec (Json.String "I 42")]
                         }
                 }
         result <- resolveTestInput "" (mkSuite Nothing) testInput
@@ -151,9 +155,10 @@ spec = do
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
                         , scsPatches =
-                            [ SetRedeemerSpec
-                                (Json.object ["int" Json..= (42 :: Integer)])
-                            ]
+                            testOwnInput
+                              : [ SetRedeemerSpec
+                                    (Json.object ["int" Json..= (42 :: Integer)])
+                                ]
                         }
                 }
         result <- resolveTestInput "" (mkSuite Nothing) testInput
@@ -167,11 +172,12 @@ spec = do
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
                         , scsPatches =
-                            [ AddSignatureSpec "cafe0001"
-                            , AddSignatureSpec "cafe0002"
-                            , SetRedeemerSpec (Json.String "List [I 1, I 2, I 3]")
-                            , SetValidRangeSpec (Just 1000) (Just 2000)
-                            ]
+                            testOwnInput
+                              : [ AddSignatureSpec "cafe0001"
+                                , AddSignatureSpec "cafe0002"
+                                , SetRedeemerSpec (Json.String "List [I 1, I 2, I 3]")
+                                , SetValidRangeSpec (Just 1000) (Just 2000)
+                                ]
                         }
                 }
         result <- resolveTestInput "" (mkSuite Nothing) testInput
@@ -188,7 +194,7 @@ spec = do
                     Just
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
-                        , scsPatches = [AddSignatureSpec "@test_signature"]
+                        , scsPatches = testOwnInput : [AddSignatureSpec "@test_signature"]
                         }
                 }
         result <- resolveTestInput "" (mkSuite (Just dataStructures)) testInput
@@ -207,13 +213,13 @@ spec = do
                     Just
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
-                        , scsPatches = [AddSignatureSpec "@test_signature"]
+                        , scsPatches = testOwnInput : [AddSignatureSpec "@test_signature"]
                         }
                 }
         result <- resolveTestInput "" (mkSuite (Just dataStructures)) testInput
         shouldResolveBuiltinData result
 
-      it "resolves minimal ScriptContext (no patches)" do
+      it "rejects a spending context without inputs" do
         let testInput =
               (emptyInput ScriptContext)
                 { tiScriptContext =
@@ -223,8 +229,7 @@ spec = do
                         , scsPatches = []
                         }
                 }
-        result <- resolveTestInput "" (mkSuite Nothing) testInput
-        shouldResolveBuiltinData result
+        resolveTestInput "" (mkSuite Nothing) testInput `shouldThrow` (== ExitFailure 1)
 
     context "builtin_data input type" do
       it "decodes UPLC text Data syntax string" do
@@ -763,7 +768,7 @@ spec = do
       V3.txInfoId (V3.scriptContextTxInfo ctx)
         `shouldBe` V3.TxId (Builtins.toBuiltin @ByteString (fromString (replicate 32 '\x8a')))
 
-    it "records the redeemers of the transaction in the given order" do
+    it "orders transaction redeemers and uses the running redeemer for its purpose" do
       ctx <-
         patchedContext
           hashes
@@ -777,17 +782,17 @@ spec = do
               "redeemers": [
                 {
                   "purpose": {
-                    "type": "spending",
-                    "utxo_ref": "\#33:0"
-                  },
-                  "redeemer": "I 1"
-                },
-                {
-                  "purpose": {
                     "type": "minting",
                     "policy_id": "@escrow_script_hash"
                   },
                   "redeemer": "I 2"
+                },
+                {
+                  "purpose": {
+                    "type": "spending",
+                    "utxo_ref": "\#33:0"
+                  },
+                  "redeemer": "I 9"
                 }
               ]
             }
@@ -839,12 +844,12 @@ spec = do
         (\out -> (V3.txOutDatum out, V3.txOutReferenceScript out))
         (contextOutputs ctx)
         `shouldBe` [
-                     ( V3.NoOutputDatum
-                     , Just (V3.ScriptHash (Builtins.toBuiltin @ByteString "\xca\xfe"))
-                     )
-                   ,
                      ( V3.OutputDatum (V3.Datum (V3.toBuiltinData (42 :: Integer)))
                      , Just escrowScriptHash
+                     )
+                   ,
+                     ( V3.NoOutputDatum
+                     , Just (V3.ScriptHash (Builtins.toBuiltin @ByteString "\xca\xfe"))
                      )
                    ]
 

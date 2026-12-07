@@ -40,7 +40,7 @@ Chosen option: "Patches on the one existing baseline". A context starts as a spe
 | Patch `set_mint` | Sets `txInfoMint` from `assets`, the format a value uses. Quantities are signed. |
 | Patch `set_fee` | Sets `txInfoFee`. |
 | Patch `set_tx_id` | Sets `txInfoId`. |
-| Patch `set_redeemers` | Sets `txInfoRedeemers` from a list of purposes (`spending`, `minting`, `rewarding`) and redeemers, in the order given. |
+| Patch `set_redeemers` | Sets `txInfoRedeemers` from a list of purposes (`spending`, `minting`, `rewarding`) and redeemers, in ledger order. |
 | `address` on `add_input_utxo` | Places an input at any address. |
 | `reference_script` on `add_input_utxo` and `add_output_utxo` | Gives the UTXO a reference script hash. |
 | `staking` in an address | Adds a staking credential. |
@@ -65,7 +65,7 @@ Details that a suite author needs:
 
 - **Old literals keep their reading.** A `script_hash` or `pubkey_hash` literal is still taken as its raw ASCII bytes, and a `utxo_ref` without `#` still uses the characters of the id. Only the new forms give real bytes. A reference that does not point to a bytestring fails; it does not fall back to ASCII.
 - **`set_mint` builds what the ledger builds.** It goes through `PlutusCore.Value`, the path `buildValue` takes: policies and token names in ascending byte order, duplicates summed, zero quantities dropped. The result has no ADA entry, and ADA in `assets` is an error.
-- **`set_redeemers` and `set_redeemer` are independent.** The first is the map that every script of the transaction sees. The second is the redeemer of the run under test. A suite keeps them consistent.
+- **The running purpose uses `set_redeemer`.** The builder includes it in the transaction redeemer map alongside the other purposes supplied by `set_redeemers`.
 - **Inputs, outputs and signatories are still prepended.** A suite lists them in reverse to get the ledger's order ([#271](https://github.com/IntersectMBO/UPLC-CAPE/issues/271)).
 
 `cape submission verify` now validates the scenario's suite against `schemas/cape-tests.schema.json`.

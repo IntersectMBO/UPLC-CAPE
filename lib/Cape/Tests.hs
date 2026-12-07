@@ -363,7 +363,7 @@ data PatchOperationSpec
   | -- | Add input UTXO with value, optional address and optional datum.
     --
     -- Without @address@ the input sits at the placeholder script address
-    -- when @is_own_input@ is true, and at an empty public key hash otherwise.
+    -- when @is_own_input@ is true, and at a placeholder 28-byte public key hash otherwise.
     --
     --     JSON examples:
     --     @
@@ -479,8 +479,7 @@ data PatchOperationSpec
     --     @
     SetTxIdSpec Text
   | -- | Replace the redeemers of the transaction: the map that every
-    -- script of the transaction sees, in the given order. It is
-    -- independent of @set_redeemer@, the redeemer of the script under test.
+    -- script of the transaction sees, in ledger order. The running purpose uses @set_redeemer@.
     --
     --     JSON example:
     --     @
