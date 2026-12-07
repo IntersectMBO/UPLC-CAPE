@@ -251,7 +251,7 @@ A test expects a result from one run of the script, not from the transaction. `a
 These tests are synthetic, each in one declared way:
 
 - `refund_at_exact_deadline` starts its validity range at `depositTime + 1800000`, which is not a multiple of 1000. It pins the strict comparison of R2.
-- The three `rewarding_purpose_redeemer_*` tests switch the purpose to rewarding and leave the withdrawals and the redeemers of the transaction as they are.
+- The three `rewarding_purpose_redeemer_*` tests switch the purpose to rewarding. The builder adds the running reward redeemer to the transaction redeemers. Withdrawals remain empty in these synthetic cases.
 - `not_a_script_context` passes the integer 0 instead of a context.
 
 The test format cannot express some shapes, so they are not tested:

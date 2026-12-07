@@ -1,7 +1,7 @@
 {
   "evaluations": [
     {
-      "cpu_units": 31180571,
+      "cpu_units": 30853223,
       "description": "PartialUnlock at time=11 with 900 tokens remaining should succeed (first installment unlocked)",
       "execution_result": "success",
       "included_in_aggregates": true,
@@ -9,7 +9,7 @@
       "name": "partial_unlock_first_installment"
     },
     {
-      "cpu_units": 31180571,
+      "cpu_units": 30853223,
       "description": "PartialUnlock at time=50 with 500 tokens remaining should succeed (half vested)",
       "execution_result": "success",
       "included_in_aggregates": true,
@@ -17,7 +17,7 @@
       "name": "partial_unlock_mid_vesting"
     },
     {
-      "cpu_units": 31180571,
+      "cpu_units": 30853223,
       "description": "PartialUnlock at time=91 with 100 tokens remaining should succeed (9 installments unlocked)",
       "execution_result": "success",
       "included_in_aggregates": true,
@@ -25,7 +25,7 @@
       "name": "partial_unlock_near_end"
     },
     {
-      "cpu_units": 31180571,
+      "cpu_units": 30853223,
       "description": "PartialUnlock at time=25 with 800 tokens remaining should succeed (between installment boundaries)",
       "execution_result": "success",
       "included_in_aggregates": true,
@@ -129,7 +129,7 @@
       "name": "partial_unlock_at_first_unlock"
     },
     {
-      "cpu_units": 22350335,
+      "cpu_units": 22022987,
       "description": "PartialUnlock with 0 tokens remaining in output should fail (must use FullUnlock instead)",
       "execution_result": "success",
       "included_in_aggregates": false,
@@ -137,7 +137,7 @@
       "name": "partial_unlock_zero_remaining"
     },
     {
-      "cpu_units": 22788857,
+      "cpu_units": 22461509,
       "description": "PartialUnlock with output tokens equal to input (1000) should fail (no tokens actually withdrawn)",
       "execution_result": "success",
       "included_in_aggregates": false,
@@ -145,7 +145,7 @@
       "name": "partial_unlock_not_decreasing"
     },
     {
-      "cpu_units": 25050605,
+      "cpu_units": 24723257,
       "description": "PartialUnlock at time=11 with 800 tokens remaining should fail (expected minimum 900)",
       "execution_result": "success",
       "included_in_aggregates": false,
@@ -153,7 +153,7 @@
       "name": "partial_unlock_wrong_remaining_too_low"
     },
     {
-      "cpu_units": 25050605,
+      "cpu_units": 24723257,
       "description": "PartialUnlock at time=11 with 950 tokens remaining should fail (must withdraw at least 1 installment)",
       "execution_result": "success",
       "included_in_aggregates": false,
@@ -161,7 +161,7 @@
       "name": "partial_unlock_wrong_remaining_too_high"
     },
     {
-      "cpu_units": 28156571,
+      "cpu_units": 27829223,
       "description": "PartialUnlock with modified datum on continuing output should fail (datum must be preserved)",
       "execution_result": "success",
       "included_in_aggregates": false,
@@ -169,7 +169,7 @@
       "name": "partial_unlock_datum_modified"
     },
     {
-      "cpu_units": 26356157,
+      "cpu_units": 26028809,
       "description": "PartialUnlock with no datum on continuing output should fail",
       "execution_result": "success",
       "included_in_aggregates": false,
@@ -177,7 +177,7 @@
       "name": "partial_unlock_datum_missing"
     },
     {
-      "cpu_units": 15772456,
+      "cpu_units": 15445108,
       "description": "PartialUnlock with two script inputs should fail (double satisfaction attack)",
       "execution_result": "success",
       "included_in_aggregates": false,
@@ -237,26 +237,26 @@
     "evaluator": "PlutusTx.Eval-1.63.0.0"
   },
   "measurements": {
-    "block_cpu_budget_pct": 0.155902855,
+    "block_cpu_budget_pct": 0.15426611499999998,
     "block_memory_budget_pct": 0.08734444444444445,
     "cpu_units": {
-      "maximum": 31180571,
-      "median": 31180571,
+      "maximum": 30853223,
+      "median": 30853223,
       "minimum": 8935746,
-      "sum": 142593776
+      "sum": 141284384
     },
     "excluded": {
       "count": 23,
       "cpu_units": {
-        "maximum": 28156571,
-        "sum": 225203156
+        "maximum": 27829223,
+        "sum": 222911720
       },
       "memory_units": {
         "maximum": 43988,
         "sum": 380656
       }
     },
-    "execution_fee_lovelace": 27464,
+    "execution_fee_lovelace": 27370,
     "memory_units": {
       "maximum": 62888,
       "median": 62888,
@@ -265,15 +265,15 @@
     },
     "reference_script_fee_lovelace": 9780,
     "script_size_bytes": 652,
-    "scripts_per_block": 641,
+    "scripts_per_block": 648,
     "scripts_per_tx": 262,
     "term_size": 668,
-    "total_fee_lovelace": 37244,
-    "tx_cpu_budget_pct": 0.31180571,
+    "total_fee_lovelace": 37150,
+    "tx_cpu_budget_pct": 0.30853222999999996,
     "tx_memory_budget_pct": 0.38113939393939394
   },
   "scenario": "linear_vesting",
-  "timestamp": "2026-10-28T19:45:00Z",
+  "timestamp": "2026-12-07T14:28:36Z",
   "version": "2.0.0",
   "notes": "Generated using UPLC-CAPE measure tool"
 }

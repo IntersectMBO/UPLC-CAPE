@@ -1,7 +1,7 @@
 {
   "evaluations": [
     {
-      "cpu_units": 21103455,
+      "cpu_units": 21102855,
       "description": "Claim at time=50 with correct preimage and recipient signature should succeed",
       "execution_result": "success",
       "included_in_aggregates": true,
@@ -9,7 +9,7 @@
       "name": "claim_well_before_timeout"
     },
     {
-      "cpu_units": 21103455,
+      "cpu_units": 21102855,
       "description": "Claim at time=99 (just before timeout=100) with correct preimage should succeed",
       "execution_result": "success",
       "included_in_aggregates": true,
@@ -17,7 +17,7 @@
       "name": "claim_just_before_timeout"
     },
     {
-      "cpu_units": 20323330,
+      "cpu_units": 20322730,
       "description": "Refund at time=101 (just after timeout=100) with payer signature should succeed",
       "execution_result": "success",
       "included_in_aggregates": true,
@@ -25,7 +25,7 @@
       "name": "refund_just_after_timeout"
     },
     {
-      "cpu_units": 20323330,
+      "cpu_units": 20322730,
       "description": "Refund at time=200 with payer signature should succeed",
       "execution_result": "success",
       "included_in_aggregates": true,
@@ -137,7 +137,7 @@
       "name": "claim_infinite_upper_bound"
     },
     {
-      "cpu_units": 22538758,
+      "cpu_units": 22537858,
       "description": "Claim with two script inputs should fail (double satisfaction attack)",
       "execution_result": "success",
       "included_in_aggregates": false,
@@ -193,7 +193,7 @@
       "name": "refund_infinite_lower_bound"
     },
     {
-      "cpu_units": 21982633,
+      "cpu_units": 21981733,
       "description": "Refund with two script inputs should fail (double satisfaction attack)",
       "execution_result": "success",
       "included_in_aggregates": false,
@@ -205,19 +205,19 @@
     "evaluator": "PlutusTx.Eval-1.63.0.0"
   },
   "measurements": {
-    "block_cpu_budget_pct": 0.10551727500000001,
+    "block_cpu_budget_pct": 0.105514275,
     "block_memory_budget_pct": 0.11446250000000001,
     "cpu_units": {
-      "maximum": 21103455,
-      "median": 20713392,
-      "minimum": 20323330,
-      "sum": 82853570
+      "maximum": 21102855,
+      "median": 20712792,
+      "minimum": 20322730,
+      "sum": 82851170
     },
     "excluded": {
       "count": 21,
       "cpu_units": {
-        "maximum": 22538758,
-        "sum": 194591232
+        "maximum": 22537858,
+        "sum": 194589432
       },
       "memory_units": {
         "maximum": 84093,
@@ -237,11 +237,11 @@
     "scripts_per_tx": 200,
     "term_size": 881,
     "total_fee_lovelace": 36807,
-    "tx_cpu_budget_pct": 0.21103455000000002,
+    "tx_cpu_budget_pct": 0.21102855,
     "tx_memory_budget_pct": 0.4994727272727273
   },
   "scenario": "htlc",
-  "timestamp": "2026-10-07T11:46:20Z",
+  "timestamp": "2026-12-07T14:28:39Z",
   "version": "2.0.0",
   "notes": "Generated using UPLC-CAPE measure tool"
 }

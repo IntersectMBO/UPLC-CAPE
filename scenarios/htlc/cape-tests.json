@@ -5,19 +5,19 @@
     "payer_pubkey": {
       "type": "builtin_data",
       "value": {
-        "bytes": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        "bytes": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
       }
     },
     "recipient_pubkey": {
       "type": "builtin_data",
       "value": {
-        "bytes": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "bytes": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
     },
     "impostor_pubkey": {
       "type": "builtin_data",
       "value": {
-        "bytes": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        "bytes": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
       }
     },
     "htlc_datum": {
@@ -32,7 +32,7 @@
                 "constructor": 0,
                 "fields": [
                   {
-                    "bytes": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                    "bytes": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                   }
                 ]
               },
@@ -49,7 +49,7 @@
                 "constructor": 0,
                 "fields": [
                   {
-                    "bytes": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                    "bytes": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
                   }
                 ]
               },
@@ -99,7 +99,7 @@
           },
           {
             "op": "add_input_utxo",
-            "utxo_ref": "3333333333333333333333333333333333333333333333333333333333333333:0",
+            "utxo_ref": "#3333333333333333333333333333333333333333333333333333333333333333:0",
             "value": {
               "lovelace": 2000000
             },
@@ -135,7 +135,7 @@
           },
           {
             "op": "add_input_utxo",
-            "utxo_ref": "3333333333333333333333333333333333333333333333333333333333333333:0",
+            "utxo_ref": "#3333333333333333333333333333333333333333333333333333333333333333:0",
             "value": {
               "lovelace": 2000000
             },
@@ -144,6 +144,10 @@
           }
         ]
       }
+    },
+    "htlc_script_hash": {
+      "type": "builtin_data",
+      "value": "B #11111111111111111111111111111111111111111111111111111111"
     }
   },
   "measurements": [
@@ -528,12 +532,35 @@
             "patches": [
               {
                 "op": "add_input_utxo",
-                "utxo_ref": "4444444444444444444444444444444444444444444444444444444444444444:0",
+                "utxo_ref": "#4444444444444444444444444444444444444444444444444444444444444444:0",
                 "value": {
                   "lovelace": 2000000
                 },
-                "is_own_input": true,
-                "datum": "@htlc_datum"
+                "is_own_input": false,
+                "datum": "@htlc_datum",
+                "address": {
+                  "type": "script",
+                  "script_hash": "@htlc_script_hash"
+                }
+              },
+              {
+                "op": "set_redeemers",
+                "redeemers": [
+                  {
+                    "purpose": {
+                      "type": "spending",
+                      "utxo_ref": "#4444444444444444444444444444444444444444444444444444444444444444:0"
+                    },
+                    "redeemer": {
+                      "constructor": 0,
+                      "fields": [
+                        {
+                          "bytes": "deadbeef"
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -688,12 +715,31 @@
             "patches": [
               {
                 "op": "add_input_utxo",
-                "utxo_ref": "4444444444444444444444444444444444444444444444444444444444444444:0",
+                "utxo_ref": "#4444444444444444444444444444444444444444444444444444444444444444:0",
                 "value": {
                   "lovelace": 2000000
                 },
-                "is_own_input": true,
-                "datum": "@htlc_datum"
+                "is_own_input": false,
+                "datum": "@htlc_datum",
+                "address": {
+                  "type": "script",
+                  "script_hash": "@htlc_script_hash"
+                }
+              },
+              {
+                "op": "set_redeemers",
+                "redeemers": [
+                  {
+                    "purpose": {
+                      "type": "spending",
+                      "utxo_ref": "#4444444444444444444444444444444444444444444444444444444444444444:0"
+                    },
+                    "redeemer": {
+                      "constructor": 1,
+                      "fields": []
+                    }
+                  }
+                ]
               }
             ]
           }

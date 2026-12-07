@@ -28,7 +28,7 @@ Implement a linear vesting validator and compile it as a **fully-applied UPLC pr
    - `FullUnlock` (redeemer = 1()): Allow beneficiary to withdraw everything after the vesting period ends
 
 2. **Fixed Parameters**: The following parameters must be baked into the UPLC program via the datum:
-   - **Beneficiary PubKeyHash**: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`
+   - **Beneficiary PubKeyHash**: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`
    - **Vesting Asset**: CurrencySymbol `dddddddddddddddddddddddddddddddddddddddddddddddddddddddd`, TokenName `76657374` ("vest")
    - **Total Vesting Quantity**: 1000 tokens
    - **Vesting Period Start**: 0 (POSIX timestamp)
@@ -69,7 +69,7 @@ When testing this validator, the test framework uses generic dummy constants for
 
 **Script Input (UTXO Being Spent):**
 
-- **Script Hash**: `1111111111111111111111111111111111111111111111111111111111` (generic test identifier)
+- **Script Hash**: `11111111111111111111111111111111111111111111111111111111` (generic test identifier)
 - **Transaction ID**: `3333333333333333333333333333333333333333333333333333333333333333`
 - **Output Index**: `0`
 
@@ -277,14 +277,14 @@ The linear vesting tests rely on a consistent set of fixed constants to ensure r
 
 **Public Key Hashes:**
 
-- **Beneficiary PubKeyHash**: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` (32 bytes)
+- **Beneficiary PubKeyHash**: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa` (28 bytes)
   - Used for beneficiary signature validation and token release destination
-- **Impostor PubKeyHash**: `cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc` (32 bytes)
+- **Impostor PubKeyHash**: `cccccccccccccccccccccccccccccccccccccccccccccccccccccccc` (28 bytes)
   - Used in wrong-signature test scenarios
 
 **Script Hash:**
 
-- **Test Script Hash**: `1111111111111111111111111111111111111111111111111111111111` (28 bytes)
+- **Test Script Hash**: `11111111111111111111111111111111111111111111111111111111` (28 bytes)
   - Standard script address used across all vesting operations
 
 ### Transaction References

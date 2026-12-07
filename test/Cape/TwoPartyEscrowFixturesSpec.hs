@@ -398,6 +398,7 @@ data Problem
   | OwnInputNotSpent
   | OwnDatumDiffersFromInput
   | OwnPolicyNotMinted
+  | RunningRedeemerMissingOrWrong
   | RedeemersDifferFromScripts
   deriving stock (Show, Eq, Ord)
 
@@ -428,7 +429,11 @@ problems (V3.ScriptContext txInfo redeemer scriptInfo) =
     , (FeeIsZero, V3.txInfoFee txInfo > 0)
     , (OutputBelowOneAda, all ((>= 1_000_000) . lovelaceOf) outputs)
     , (BoundNotSlotAligned, all ((== 0) . (`mod` 1000)) finiteBounds)
-    , (RedeemersDifferFromScripts, redeemersMatch)
+    , (RedeemersDifferFromScripts, (fst <$> recordedRedeemers) == escrowPurposes)
+    ,
+      ( RunningRedeemerMissingOrWrong
+      , (ownPurpose >>= (`lookup` recordedRedeemers)) == Just redeemer
+      )
     ]
       <> case scriptInfo of
         V3.SpendingScript ownRef ownDatum ->
@@ -530,9 +535,6 @@ problems (V3.ScriptContext txInfo redeemer scriptInfo) =
              | policyOf scriptHash `elem` mintedPolicies
              ]
       _ -> []
-    redeemersMatch =
-      (fst <$> recordedRedeemers) == escrowPurposes
-        && (ownPurpose >>= (`lookup` recordedRedeemers)) == Just redeemer
 
 strictlyAscending :: Ord a => [a] -> Bool
 strictlyAscending xs = and (zipWith (<) xs (drop 1 xs))
@@ -605,6 +607,18 @@ spec = do
             `shouldBe` V3.scriptContextTxInfo (contextOf spending)
 
   describe "two_party_escrow fixtures" do
+    forM_ ["accept_successful", "refund_successful"] \name ->
+      it (toString name <> " spends output zero of deposit_successful") do
+        let depositInfo = V3.scriptContextTxInfo (contextOf "deposit_successful")
+            spending = contextOf name
+            ref = V3.TxOutRef (V3.txInfoId depositInfo) 0
+            inputs = V3.txInfoInputs (V3.scriptContextTxInfo spending)
+        case V3.scriptContextScriptInfo spending of
+          V3.SpendingScript ownRef _ -> ownRef `shouldBe` ref
+          _ -> expectationFailure "Expected spending purpose"
+        fmap V3.txInInfoResolved (find ((== ref) . V3.txInInfoOutRef) inputs)
+          `shouldBe` listToMaybe (V3.txInfoOutputs depositInfo)
+
     it "measures the five executions of the lifecycle and nothing else" $
       (tcName <$> tsMeasurements suite)
         `shouldBe` [ "deposit_successful"

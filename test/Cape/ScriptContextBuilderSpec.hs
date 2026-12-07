@@ -1,5 +1,6 @@
 module Cape.ScriptContextBuilderSpec (spec) where
 
+import Data.ByteString qualified as BS
 import Prelude
 
 import Cape.Data.UplcText (parseUplcDataText, renderUplcDataText)
@@ -9,6 +10,16 @@ import PlutusTx.Builtins qualified as Builtins
 import PlutusTx.Data.AssocMap qualified as Map
 import PlutusTx.Data.List qualified as List
 import Test.Hspec
+
+testOwnInput :: PatchOperation
+testOwnInput =
+  AddInputUTXO
+    (TxOutRef (TxId "33") 0)
+    Nothing
+    (singleton adaSymbol adaToken 2000000)
+    True
+    NoOutputDatum
+    Nothing
 
 spec :: Spec
 spec = do
@@ -40,9 +51,9 @@ spec = do
       txInfoReferenceInputs txInfo `shouldBe` List.nil
       txInfoOutputs txInfo `shouldBe` List.nil
 
-    it "creates baseline with zero fee" do
+    it "creates baseline with positive fee" do
       let baseline = createBaseline SpendingBaseline
-      txInfoFee (scriptContextTxInfo baseline) `shouldBe` Lovelace 0
+      txInfoFee (scriptContextTxInfo baseline) `shouldBe` Lovelace 200000
 
     it "creates baseline with empty maps" do
       let baseline = createBaseline SpendingBaseline
@@ -68,12 +79,12 @@ spec = do
         let baseline = createBaseline SpendingBaseline
             pkh1 = PubKeyHash "cafe0001"
             pkh2 = PubKeyHash "cafe0002"
-            patches = [AddSignature pkh1, AddSignature pkh2]
+            patches = [AddSignature pkh2, AddSignature pkh1, AddSignature pkh2]
             result = applyPatches patches baseline
         case result of
           Right ctx ->
             txInfoSignatories (scriptContextTxInfo ctx)
-              `shouldBe` List.fromSOP [pkh2, pkh1] -- Reverse order due to prepending
+              `shouldBe` List.fromSOP [pkh1, pkh2]
           Left err -> expectationFailure $ "Unexpected error: " <> show err
 
     context "RemoveSignature" do
@@ -102,7 +113,7 @@ spec = do
         case result of
           Right ctx ->
             txInfoSignatories (scriptContextTxInfo ctx)
-              `shouldBe` List.fromSOP [pkh3, pkh1] -- pkh2 removed, others preserve order
+              `shouldBe` List.fromSOP [pkh1, pkh3]
           Left err -> expectationFailure $ "Unexpected error: " <> show err
 
       it "removes signature from beginning of list" do
@@ -120,7 +131,7 @@ spec = do
         case result of
           Right ctx ->
             txInfoSignatories (scriptContextTxInfo ctx)
-              `shouldBe` List.fromSOP [pkh2, pkh1] -- First element (pkh3) removed
+              `shouldBe` List.fromSOP [pkh1, pkh2]
           Left err -> expectationFailure $ "Unexpected error: " <> show err
 
       it "removes signature from end of list" do
@@ -138,7 +149,7 @@ spec = do
         case result of
           Right ctx ->
             txInfoSignatories (scriptContextTxInfo ctx)
-              `shouldBe` List.fromSOP [pkh3, pkh2] -- Last element (pkh1) removed
+              `shouldBe` List.fromSOP [pkh2, pkh3]
           Left err -> expectationFailure $ "Unexpected error: " <> show err
 
       it "handles removing non-existent signature gracefully" do
@@ -260,7 +271,7 @@ spec = do
             _ -> expectationFailure "Expected SpendingScript"
           Left err -> expectationFailure $ "Unexpected error: " <> show err
 
-      it "adds multiple inputs correctly" do
+      it "sorts inputs by reference and includes each reference once" do
         let baseline = createBaseline SpendingBaseline
             txId1 = TxId "1111111111111111111111111111111111111111111111111111111111111111"
             txId2 = TxId "2222222222222222222222222222222222222222222222222222222222222222"
@@ -269,15 +280,15 @@ spec = do
             value1 = singleton adaSymbol adaToken 25000000
             value2 = singleton adaSymbol adaToken 50000000
             patches =
-              [ AddInputUTXO txOutRef1 Nothing value1 False NoOutputDatum Nothing
-              , AddInputUTXO txOutRef2 Nothing value2 True NoOutputDatum Nothing
+              [ AddInputUTXO txOutRef2 Nothing value2 True NoOutputDatum Nothing
+              , AddInputUTXO txOutRef1 Nothing value1 False NoOutputDatum Nothing
               ]
             result = applyPatches patches baseline
         case result of
           Right ctx -> do
             -- Should have both inputs
             let inputs = txInfoInputs (scriptContextTxInfo ctx)
-            List.length inputs `shouldBe` 2
+            map txInInfoOutRef (List.toSOP inputs) `shouldBe` [txOutRef1, txOutRef2]
             -- Script info should point to second UTXO (is_own_input=true)
             case scriptContextScriptInfo ctx of
               SpendingScript scriptTxOutRef _ ->
@@ -300,11 +311,15 @@ spec = do
                   baseline
                   (AddInputUTXO txOutRef Nothing value isOwnInput NoOutputDatum Nothing)
             placeholderScriptHash =
-              ScriptHash "1111111111111111111111111111111111111111111111111111111111"
+              ScriptHash (Builtins.toBuiltin (BS.replicate 28 0x11))
         inputAddress True
           `shouldBe` Right [Address (ScriptCredential placeholderScriptHash) Nothing]
         inputAddress False
-          `shouldBe` Right [Address (PubKeyCredential (PubKeyHash "")) Nothing]
+          `shouldBe` Right
+            [ Address
+                (PubKeyCredential (PubKeyHash (Builtins.toBuiltin (BS.replicate 28 0x22))))
+                Nothing
+            ]
 
       it "puts the input at the given address" do
         let baseline = createBaseline SpendingBaseline
@@ -379,6 +394,11 @@ spec = do
             actualCredential `shouldBe` credential
           Right _ -> expectationFailure "Expected RewardingScript"
           Left err -> expectationFailure $ "Unexpected error: " <> show err
+
+      it "rejects a public key withdrawal as the running script" do
+        let patch = SetRewardingScript (PubKeyCredential (PubKeyHash "stake"))
+        leftToMaybe (applyPatch (createBaseline SpendingBaseline) patch)
+          `shouldBe` Just (IncompatiblePatches "Rewarding purpose requires a script credential")
 
     context "SetMint" do
       it "replaces the mint field" do
@@ -495,7 +515,7 @@ spec = do
       case result of
         Right ctx ->
           txInfoSignatories (scriptContextTxInfo ctx)
-            `shouldBe` List.fromSOP [pkh3, pkh2, pkh1] -- Reverse order due to prepending
+            `shouldBe` List.fromSOP [pkh1, pkh2, pkh3]
         Left err -> expectationFailure $ "Unexpected error: " <> show err
 
     it "handles complex add/remove signature interactions" do
@@ -515,7 +535,7 @@ spec = do
       case result of
         Right ctx ->
           txInfoSignatories (scriptContextTxInfo ctx)
-            `shouldBe` List.fromSOP [pkh2, pkh3] -- Final state after all operations
+            `shouldBe` List.fromSOP [pkh2, pkh3]
         Left err -> expectationFailure $ "Unexpected error: " <> show err
 
     it "add then immediately remove returns to baseline" do
@@ -568,16 +588,93 @@ spec = do
         Left err -> expectationFailure $ "Unexpected error: " <> show err
 
   describe "buildScriptContext" do
-    it "builds spending context with no patches" do
-      let builder = ScriptContextBuilder SpendingBaseline []
-          result = buildScriptContext builder
-      case result of
-        Right ctx -> do
-          case scriptContextScriptInfo ctx of
-            SpendingScript _ _ -> pure ()
-            _ -> expectationFailure "Expected SpendingScript"
-          txInfoSignatories (scriptContextTxInfo ctx) `shouldBe` List.nil
-        Left err -> expectationFailure $ "Unexpected error: " <> show err
+    it "rejects a non-own script input colliding with the baseline reference" do
+      let ref = TxOutRef (TxId (Builtins.toBuiltin (BS.replicate 32 0))) 0
+          addr = Address (ScriptCredential (ScriptHash "aa")) Nothing
+          patch = AddInputUTXO ref (Just addr) mempty False NoOutputDatum Nothing
+      leftToMaybe (buildScriptContext (ScriptContextBuilder SpendingBaseline [patch]))
+        `shouldBe` Just (MissingSpendingInput ref)
+
+    it "rejects an own input at a public key address" do
+      let addr = Address (PubKeyCredential (PubKeyHash "aa")) Nothing
+          patch =
+            AddInputUTXO
+              (TxOutRef (TxId "33") 0)
+              (Just addr)
+              mempty
+              True
+              NoOutputDatum
+              Nothing
+      leftToMaybe (applyPatch (createBaseline SpendingBaseline) patch)
+        `shouldBe` Just (PatchApplicationError "Own input requires a script credential" patch)
+
+    it "rejects two distinct designated spending inputs" do
+      let anotherInput =
+            AddInputUTXO (TxOutRef (TxId "44") 0) Nothing mempty True NoOutputDatum Nothing
+      leftToMaybe
+        ( buildScriptContext
+            (ScriptContextBuilder SpendingBaseline [testOwnInput, anotherInput])
+        )
+        `shouldBe` Just
+          (IncompatiblePatches "Multiple inputs designated as the running script input")
+
+    it "rejects duplicate references in an initially unsorted input list" do
+      let baseline = createBaseline SpendingBaseline
+          info = scriptContextTxInfo baseline
+          output =
+            TxOut
+              (Address (ScriptCredential (ScriptHash "aa")) Nothing)
+              mempty
+              NoOutputDatum
+              Nothing
+          ref = TxOutRef (TxId "33") 0
+          input = TxInInfo ref output
+          later = TxInInfo (TxOutRef (TxId "44") 0) output
+          ctx =
+            baseline
+              { scriptContextTxInfo = info {txInfoInputs = List.fromSOP [later, input]}
+              }
+      leftToMaybe (applyPatch ctx (AddInputUTXORaw input))
+        `shouldBe` Just (DuplicateInput ref)
+
+    it "orders explicit redeemers on applying the patch" do
+      let baseline = createBaseline SpendingBaseline
+          redeemer = scriptContextRedeemer baseline
+          ref = TxOutRef (TxId "33") 0
+          policy = CurrencySymbol "aa"
+          patch =
+            SetRedeemers
+              [(MintingPurpose policy, redeemer), (SpendingPurpose ref, redeemer)]
+          purposes ctx =
+            map
+              (toBuiltinData . fst)
+              (Map.toSOPList (txInfoRedeemers (scriptContextTxInfo ctx)))
+      (purposes <$> applyPatch baseline patch)
+        `shouldBe` Right (map toBuiltinData [Spending ref, Minting policy])
+
+    it "rejects a repeated input reference" do
+      let result =
+            buildScriptContext
+              (ScriptContextBuilder SpendingBaseline [testOwnInput, testOwnInput])
+      leftToMaybe result `shouldBe` Just (DuplicateInput (TxOutRef (TxId "33") 0))
+
+    it "rejects an explicit redeemer for a public key withdrawal" do
+      let purpose = RewardingPurpose (PubKeyCredential (PubKeyHash "stake"))
+          patch = SetRedeemers [(purpose, Redeemer (toBuiltinData ()))]
+      leftToMaybe (applyPatch (createBaseline SpendingBaseline) patch)
+        `shouldBe` Just (IncompatiblePatches "Rewarding purpose requires a script credential")
+
+    it "rejects duplicate explicit redeemer purposes" do
+      let entry = (SpendingPurpose (TxOutRef (TxId "33") 0), Redeemer (toBuiltinData ()))
+          patch = SetRedeemers [entry, entry]
+      leftToMaybe (applyPatch (createBaseline SpendingBaseline) patch)
+        `shouldBe` Just (PatchApplicationError "Duplicate purpose in set_redeemers" patch)
+
+    it "rejects a spending reference absent from the transaction inputs" do
+      buildScriptContext (ScriptContextBuilder SpendingBaseline [])
+        `shouldSatisfy` \case
+          Left (MissingSpendingInput _) -> True
+          _ -> False
 
     it "builds spending context with patches" do
       let pkh1 = PubKeyHash "beef0001"
@@ -586,7 +683,8 @@ spec = do
           builder =
             ScriptContextBuilder
               SpendingBaseline
-              [ AddSignature pkh1
+              [ testOwnInput
+              , AddSignature pkh1
               , AddSignature pkh2
               , SetRedeemer redeemer
               ]
@@ -594,7 +692,7 @@ spec = do
       case result of
         Right ctx -> do
           txInfoSignatories (scriptContextTxInfo ctx)
-            `shouldBe` List.fromSOP [pkh2, pkh1]
+            `shouldBe` List.fromSOP [pkh1, pkh2]
           scriptContextRedeemer ctx `shouldBe` redeemer
         Left err -> expectationFailure $ "Unexpected error: " <> show err
 
@@ -658,7 +756,10 @@ spec = do
       it "roundtrips redeemer 0 through BuiltinData" do
         let redeemerValue = 0 :: Integer
             redeemer = Redeemer (toBuiltinData redeemerValue)
-            builder = ScriptContextBuilder SpendingBaseline [SetRedeemer redeemer]
+            builder =
+              ScriptContextBuilder
+                SpendingBaseline
+                [testOwnInput, SetRedeemer redeemer]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -685,7 +786,10 @@ spec = do
       it "roundtrips redeemer 1 through BuiltinData" do
         let redeemerValue = 1 :: Integer
             redeemer = Redeemer (toBuiltinData redeemerValue)
-            builder = ScriptContextBuilder SpendingBaseline [SetRedeemer redeemer]
+            builder =
+              ScriptContextBuilder
+                SpendingBaseline
+                [testOwnInput, SetRedeemer redeemer]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -709,7 +813,10 @@ spec = do
       it "roundtrips redeemer 2 through BuiltinData" do
         let redeemerValue = 2 :: Integer
             redeemer = Redeemer (toBuiltinData redeemerValue)
-            builder = ScriptContextBuilder SpendingBaseline [SetRedeemer redeemer]
+            builder =
+              ScriptContextBuilder
+                SpendingBaseline
+                [testOwnInput, SetRedeemer redeemer]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -739,7 +846,10 @@ spec = do
             builder =
               ScriptContextBuilder
                 SpendingBaseline
-                [SetRedeemer redeemer, AddSignature pubKeyHash]
+                [ testOwnInput
+                , SetRedeemer redeemer
+                , AddSignature pubKeyHash
+                ]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -769,7 +879,10 @@ spec = do
       it "matches two-party escrow validator redeemer extraction pattern" do
         let redeemerValue = 0 :: Integer
             redeemer = Redeemer (toBuiltinData redeemerValue)
-            builder = ScriptContextBuilder SpendingBaseline [SetRedeemer redeemer]
+            builder =
+              ScriptContextBuilder
+                SpendingBaseline
+                [testOwnInput, SetRedeemer redeemer]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -785,7 +898,10 @@ spec = do
       it "shows debug info for redeemer structure" do
         let redeemerValue = 1 :: Integer
             redeemer = Redeemer (toBuiltinData redeemerValue)
-            builder = ScriptContextBuilder SpendingBaseline [SetRedeemer redeemer]
+            builder =
+              ScriptContextBuilder
+                SpendingBaseline
+                [testOwnInput, SetRedeemer redeemer]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -812,7 +928,10 @@ spec = do
             builder =
               ScriptContextBuilder
                 SpendingBaseline
-                [SetRedeemer redeemer, AddSignature pubKeyHash]
+                [ testOwnInput
+                , SetRedeemer redeemer
+                , AddSignature pubKeyHash
+                ]
 
         case buildScriptContext builder of
           Right originalContext -> do

@@ -16,7 +16,12 @@ import Prelude
 import Control.Monad (foldM)
 import Data.Aeson (FromJSON (..))
 import Data.Aeson qualified as Json
+import Data.ByteString qualified as BS
+import Data.List qualified as HaskellList
+import Data.Map.Strict qualified as OrderedMap
+import Data.Set qualified as Set
 import Data.Text qualified as Text
+import PlutusTx.Builtins qualified as Builtins
 import PlutusTx.Data.AssocMap qualified as Map
 import PlutusTx.Data.List qualified as List
 
@@ -30,7 +35,7 @@ data PatchOperation
   | RemoveSignature PubKeyHash
   | SetRedeemer Redeemer
   | {- | Add an input. Without an address the input sits at the placeholder
-    script address when it is the script's own input, and at an empty
+    script address when it is the script's own input, and at a placeholder
     public key hash otherwise. The last field is its reference script.
     -}
     AddInputUTXO
@@ -63,9 +68,8 @@ data PatchOperation
     SetFee Lovelace
   | -- | Set the transaction id.
     SetTxId TxId
-  | {- | Replace the redeemers of the transaction, keeping the given order.
-    This is the map every script of the transaction sees; it is
-    independent of 'SetRedeemer', the redeemer of the script under test.
+  | {- | Supply the transaction redeemers. The completed context orders them
+    by ledger purpose and includes the running script's current redeemer.
     -}
     SetRedeemers [(Purpose, Redeemer)]
   deriving stock (Show, Eq, Generic)
@@ -86,7 +90,9 @@ data ScriptContextBuilder = ScriptContextBuilder
 
 -- | Errors that can occur during ScriptContext building
 data BuildError
-  = InvalidBaseline Text.Text
+  = MissingSpendingInput TxOutRef
+  | DuplicateInput TxOutRef
+  | InvalidBaseline Text.Text
   | PatchApplicationError Text.Text PatchOperation
   | IncompatiblePatches Text.Text
   deriving stock (Show, Eq)
@@ -95,7 +101,58 @@ data BuildError
 buildScriptContext :: ScriptContextBuilder -> Either BuildError ScriptContext
 buildScriptContext ScriptContextBuilder {baselineType, patches} = do
   let baseline = createBaseline baselineType
-  applyPatches patches baseline
+  ctx <- applyPatches patches baseline
+  let info = scriptContextTxInfo ctx
+      ownInputs = [ref | AddInputUTXO ref _ _ True _ _ <- patches]
+  purpose <- case scriptContextScriptInfo ctx of
+    SpendingScript ref _ -> case ownInputs of
+      [] -> Left (MissingSpendingInput ref)
+      [ownRef]
+        | ownRef == ref
+            && any ((== ref) . txInInfoOutRef) (List.toSOP (txInfoInputs info)) ->
+            Right (Spending ref)
+        | otherwise -> Left (MissingSpendingInput ref)
+      _ ->
+        Left
+          (IncompatiblePatches "Multiple inputs designated as the running script input")
+    MintingScript cs -> Right (Minting cs)
+    RewardingScript credential -> Right (Rewarding credential)
+    _ -> Left (IncompatiblePatches "Unsupported script purpose")
+  let entries =
+        Map.toSOPList (txInfoRedeemers info) <> [(purpose, scriptContextRedeemer ctx)]
+  ordered <- orderRedeemers entries
+  pure
+    ctx
+      { scriptContextTxInfo =
+          info {txInfoRedeemers = ordered}
+      }
+
+orderRedeemers ::
+  [(ScriptPurpose, Redeemer)] ->
+  Either BuildError (Map.Map ScriptPurpose Redeemer)
+orderRedeemers entries = do
+  ordered <- OrderedMap.fromList <$> traverse keyEntry entries
+  pure (Map.unsafeFromSOPList (OrderedMap.elems ordered))
+  where
+    keyEntry entry@(purpose, _) = do
+      key <- case purpose of
+        Spending ref -> Right (SpendKey ref)
+        Minting cs -> Right (MintKey cs)
+        Rewarding credential -> WithdrawScriptKey <$> rewardingScriptHash credential
+        _ -> Left (IncompatiblePatches "Unsupported redeemer purpose")
+      pure (key, entry)
+
+-- Constructor order follows the ledger for the purposes supported by the builder.
+data RedeemerKey
+  = SpendKey TxOutRef
+  | MintKey CurrencySymbol
+  | WithdrawScriptKey ScriptHash
+  deriving stock (Eq, Ord)
+
+rewardingScriptHash :: Credential -> Either BuildError ScriptHash
+rewardingScriptHash = \case
+  ScriptCredential h -> Right h
+  PubKeyCredential _ -> Left (IncompatiblePatches "Rewarding purpose requires a script credential")
 
 -- | Create a baseline ScriptContext template
 createBaseline :: BaselineType -> ScriptContext
@@ -112,7 +169,7 @@ createBaseline SpendingBaseline =
         { txInfoInputs = mempty
         , txInfoReferenceInputs = mempty
         , txInfoOutputs = mempty
-        , txInfoFee = Lovelace 0
+        , txInfoFee = Lovelace 200000
         , txInfoMint = emptyMintValue
         , txInfoTxCerts = mempty
         , txInfoWdrl = Map.empty
@@ -128,7 +185,7 @@ createBaseline SpendingBaseline =
         }
 
     dummyTxId :: TxId
-    dummyTxId = TxId "0000000000000000000000000000000000000000000000000000000000000000"
+    dummyTxId = TxId (Builtins.toBuiltin (BS.replicate 32 0))
 
     dummyTxOutRef :: TxOutRef
     dummyTxOutRef = TxOutRef dummyTxId 0
@@ -148,10 +205,8 @@ applyPatch ctx patch =
   case patch of
     AddSignature pubKeyHash -> do
       let txInfo = scriptContextTxInfo ctx
-          updatedTxInfo =
-            txInfo
-              { txInfoSignatories = List.cons pubKeyHash (txInfoSignatories txInfo)
-              }
+          keys = pubKeyHash : List.toSOP (txInfoSignatories txInfo)
+          updatedTxInfo = txInfo {txInfoSignatories = List.fromSOP (Set.toAscList (Set.fromList keys))}
       pure $ ctx {scriptContextTxInfo = updatedTxInfo}
     RemoveSignature pubKeyHash -> do
       let txInfo = scriptContextTxInfo ctx
@@ -169,15 +224,21 @@ applyPatch ctx patch =
               then
                 Address
                   ( ScriptCredential
-                      (ScriptHash "1111111111111111111111111111111111111111111111111111111111")
+                      (ScriptHash (Builtins.toBuiltin (BS.replicate 28 0x11)))
                   )
                   Nothing
-              else Address (PubKeyCredential (PubKeyHash "")) Nothing
+              else
+                Address
+                  (PubKeyCredential (PubKeyHash (Builtins.toBuiltin (BS.replicate 28 0x22))))
+                  Nothing
           inputAddr = fromMaybe defaultAddr explicitAddr
           newTxIn =
             TxInInfo txOutRef (TxOut inputAddr value outputDatum referenceScript)
-          updatedInputs = List.cons newTxIn (txInfoInputs txInfo)
-          updatedTxInfo = txInfo {txInfoInputs = updatedInputs}
+      case (isOwnInput, addressCredential inputAddr) of
+        (True, PubKeyCredential _) -> Left (PatchApplicationError "Own input requires a script credential" patch)
+        _ -> pure ()
+      updatedInputs <- insertInput newTxIn (txInfoInputs txInfo)
+      let updatedTxInfo = txInfo {txInfoInputs = updatedInputs}
           updatedCtx = ctx {scriptContextTxInfo = updatedTxInfo}
       -- If this is the script's own input, also update the spending script info
       if isOwnInput
@@ -193,8 +254,8 @@ applyPatch ctx patch =
         else pure updatedCtx
     AddInputUTXORaw txIn -> do
       let txInfo = scriptContextTxInfo ctx
-          updatedInputs = List.cons txIn (txInfoInputs txInfo)
-          updatedTxInfo = txInfo {txInfoInputs = updatedInputs}
+      updatedInputs <- insertInput txIn (txInfoInputs txInfo)
+      let updatedTxInfo = txInfo {txInfoInputs = updatedInputs}
       pure $ ctx {scriptContextTxInfo = updatedTxInfo}
     -- Mirror the ledger's translation of a transaction validity interval
     -- (cardano-ledger, Cardano.Ledger.Conway.TxInfo.transValidityInterval):
@@ -225,7 +286,7 @@ applyPatch ctx patch =
     AddOutputUTXO address value -> do
       let txInfo = scriptContextTxInfo ctx
           newTxOut = TxOut address value NoOutputDatum Nothing
-          updatedOutputs = List.cons newTxOut (txInfoOutputs txInfo)
+          updatedOutputs = List.append (txInfoOutputs txInfo) (List.singleton newTxOut)
           updatedTxInfo = txInfo {txInfoOutputs = updatedOutputs}
       pure $ ctx {scriptContextTxInfo = updatedTxInfo}
     RemoveOutputUTXO index -> do
@@ -249,16 +310,17 @@ applyPatch ctx patch =
     AddOutputUTXOWithDatum address value datum -> do
       let txInfo = scriptContextTxInfo ctx
           newTxOut = TxOut address value (OutputDatum datum) Nothing
-          updatedOutputs = List.cons newTxOut (txInfoOutputs txInfo)
+          updatedOutputs = List.append (txInfoOutputs txInfo) (List.singleton newTxOut)
           updatedTxInfo = txInfo {txInfoOutputs = updatedOutputs}
       pure $ ctx {scriptContextTxInfo = updatedTxInfo}
     AddOutputUTXORaw txOut -> do
       let txInfo = scriptContextTxInfo ctx
-          updatedOutputs = List.cons txOut (txInfoOutputs txInfo)
+          updatedOutputs = List.append (txInfoOutputs txInfo) (List.singleton txOut)
       pure $ ctx {scriptContextTxInfo = txInfo {txInfoOutputs = updatedOutputs}}
     SetMintingScript policyId ->
       pure $ ctx {scriptContextScriptInfo = MintingScript policyId}
-    SetRewardingScript credential ->
+    SetRewardingScript credential -> do
+      _ <- rewardingScriptHash credential
       pure $ ctx {scriptContextScriptInfo = RewardingScript credential}
     SetMint mint -> do
       let txInfo = scriptContextTxInfo ctx
@@ -270,15 +332,24 @@ applyPatch ctx patch =
       let txInfo = scriptContextTxInfo ctx
       pure $ ctx {scriptContextTxInfo = txInfo {txInfoId = txId}}
     SetRedeemers redeemers -> do
+      let purposes = map fst redeemers
+      when (purposes /= HaskellList.nub purposes) $
+        Left (PatchApplicationError "Duplicate purpose in set_redeemers" patch)
       let txInfo = scriptContextTxInfo ctx
           entries =
             [(scriptPurpose purpose, redeemer) | (purpose, redeemer) <- redeemers]
-      pure $
-        ctx
-          { scriptContextTxInfo =
-              txInfo {txInfoRedeemers = Map.unsafeFromSOPList entries}
-          }
+      ordered <- orderRedeemers entries
+      pure ctx {scriptContextTxInfo = txInfo {txInfoRedeemers = ordered}}
   where
+    insertInput input inputs = do
+      let add acc i =
+            let ref = txInInfoOutRef i
+             in if OrderedMap.member ref acc
+                  then Left (DuplicateInput ref)
+                  else Right (OrderedMap.insert ref i acc)
+      List.fromSOP . OrderedMap.elems
+        <$> foldM add OrderedMap.empty (input : List.toSOP inputs)
+
     scriptPurpose = \case
       SpendingPurpose txOutRef -> Spending txOutRef
       MintingPurpose policyId -> Minting policyId

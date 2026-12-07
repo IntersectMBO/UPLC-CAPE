@@ -56,18 +56,29 @@ patches, which are a JSON array in the cape-tests.json format.
 -}
 patchedContext ::
   Map Text DataStructureEntry -> LByteString -> IO V3.ScriptContext
-patchedContext dataStructures patchesJson = do
+patchedContext = patchedContextWith [testOwnInput]
+
+patchedContextWith ::
+  [PatchOperationSpec] ->
+  Map Text DataStructureEntry ->
+  LByteString ->
+  IO V3.ScriptContext
+patchedContextWith initialPatches dataStructures patchesJson = do
   patches <- case Json.eitherDecode patchesJson of
     Left err -> error ("Failed to parse patches: " <> toText err)
     Right parsed -> pure parsed
   let testInput =
         (emptyInput ScriptContext)
           { tiScriptContext =
-              Just (ScriptContextSpec (DirectBaseline SpendingBaseline) patches)
+              Just
+                (ScriptContextSpec (DirectBaseline SpendingBaseline) (initialPatches <> patches))
           }
   resolveTestInput "" (mkSuite (Just dataStructures)) testInput >>= \case
     ResolvedBuiltinData contextData -> pure (V3.unsafeFromBuiltinData contextData)
     ResolvedUplc t -> error ("expected ResolvedBuiltinData, got ResolvedUplc " <> t)
+
+testOwnInput :: PatchOperationSpec
+testOwnInput = AddInputUTXOSpec "#33:0" Nothing (ValueSpec 2000000 []) True Nothing Nothing
 
 -- | Helper: the inputs of a context, in their order in the transaction.
 contextInputs :: V3.ScriptContext -> [V3.TxInInfo]
@@ -124,7 +135,7 @@ spec = do
                     Just
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
-                        , scsPatches = [AddSignatureSpec "deadbeef"]
+                        , scsPatches = testOwnInput : [AddSignatureSpec "deadbeef"]
                         }
                 }
         result <- resolveTestInput "" (mkSuite Nothing) testInput
@@ -137,7 +148,7 @@ spec = do
                     Just
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
-                        , scsPatches = [SetRedeemerSpec (Json.String "I 42")]
+                        , scsPatches = testOwnInput : [SetRedeemerSpec (Json.String "I 42")]
                         }
                 }
         result <- resolveTestInput "" (mkSuite Nothing) testInput
@@ -151,9 +162,10 @@ spec = do
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
                         , scsPatches =
-                            [ SetRedeemerSpec
-                                (Json.object ["int" Json..= (42 :: Integer)])
-                            ]
+                            testOwnInput
+                              : [ SetRedeemerSpec
+                                    (Json.object ["int" Json..= (42 :: Integer)])
+                                ]
                         }
                 }
         result <- resolveTestInput "" (mkSuite Nothing) testInput
@@ -167,11 +179,12 @@ spec = do
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
                         , scsPatches =
-                            [ AddSignatureSpec "cafe0001"
-                            , AddSignatureSpec "cafe0002"
-                            , SetRedeemerSpec (Json.String "List [I 1, I 2, I 3]")
-                            , SetValidRangeSpec (Just 1000) (Just 2000)
-                            ]
+                            testOwnInput
+                              : [ AddSignatureSpec "cafe0001"
+                                , AddSignatureSpec "cafe0002"
+                                , SetRedeemerSpec (Json.String "List [I 1, I 2, I 3]")
+                                , SetValidRangeSpec (Just 1000) (Just 2000)
+                                ]
                         }
                 }
         result <- resolveTestInput "" (mkSuite Nothing) testInput
@@ -188,7 +201,7 @@ spec = do
                     Just
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
-                        , scsPatches = [AddSignatureSpec "@test_signature"]
+                        , scsPatches = testOwnInput : [AddSignatureSpec "@test_signature"]
                         }
                 }
         result <- resolveTestInput "" (mkSuite (Just dataStructures)) testInput
@@ -207,13 +220,13 @@ spec = do
                     Just
                       ScriptContextSpec
                         { scsBaseline = DirectBaseline SpendingBaseline
-                        , scsPatches = [AddSignatureSpec "@test_signature"]
+                        , scsPatches = testOwnInput : [AddSignatureSpec "@test_signature"]
                         }
                 }
         result <- resolveTestInput "" (mkSuite (Just dataStructures)) testInput
         shouldResolveBuiltinData result
 
-      it "resolves minimal ScriptContext (no patches)" do
+      it "rejects a spending context without inputs" do
         let testInput =
               (emptyInput ScriptContext)
                 { tiScriptContext =
@@ -223,8 +236,7 @@ spec = do
                         , scsPatches = []
                         }
                 }
-        result <- resolveTestInput "" (mkSuite Nothing) testInput
-        shouldResolveBuiltinData result
+        resolveTestInput "" (mkSuite Nothing) testInput `shouldThrow` (== ExitFailure 1)
 
     context "builtin_data input type" do
       it "decodes UPLC text Data syntax string" do
@@ -612,15 +624,16 @@ spec = do
           }]|]
 
     it "decodes a #-prefixed transaction id from hex" do
-      ctx <- patchedContext mempty (ownInput ("#" <> Text.replicate 32 "3a" <> ":1"))
+      ctx <-
+        patchedContextWith [] mempty (ownInput ("#" <> Text.replicate 32 "3a" <> ":1"))
       ownRef ctx `shouldBe` (fromString (replicate 32 '\x3a'), 1)
 
     it "keeps an unprefixed transaction id as its raw characters" do
-      ctx <- patchedContext mempty (ownInput (Text.replicate 32 "3a" <> ":1"))
+      ctx <- patchedContextWith [] mempty (ownInput (Text.replicate 32 "3a" <> ":1"))
       ownRef ctx `shouldBe` (fromString (concat (replicate 32 "3a")), 1)
 
     it "fails on malformed hex" do
-      patchedContext mempty (ownInput "#3g:0") `shouldThrow` (== ExitFailure 1)
+      patchedContextWith [] mempty (ownInput "#3g:0") `shouldThrow` (== ExitFailure 1)
 
     it "resolves a reference to the text of a utxo_ref, in both forms" do
       let references =
@@ -631,9 +644,9 @@ spec = do
                 )
               , ("legacy_ref", BuiltinDataEntry (Json.String "3a3a:2"))
               ]
-      hexContext <- patchedContext references (ownInput "@hex_ref")
+      hexContext <- patchedContextWith [] references (ownInput "@hex_ref")
       ownRef hexContext `shouldBe` (fromString (replicate 32 '\x3a'), 1)
-      legacyContext <- patchedContext references (ownInput "@legacy_ref")
+      legacyContext <- patchedContextWith [] references (ownInput "@legacy_ref")
       ownRef legacyContext `shouldBe` ("3a3a", 2)
 
   describe "credentials" do
@@ -702,7 +715,7 @@ spec = do
           hashes
           [__i|[{
             "op": "add_input_utxo",
-            "utxo_ref": "\#33:0",
+            "utxo_ref": "\#34:0",
             "address": {
               "type": "script",
               "script_hash": "@escrow_script_hash"
@@ -713,7 +726,7 @@ spec = do
             "is_own_input": false
           }]|]
       fmap (V3.txOutAddress . V3.txInInfoResolved) (contextInputs ctx)
-        `shouldBe` [V3.Address (V3.ScriptCredential escrowScriptHash) Nothing]
+        `shouldEndWith` [V3.Address (V3.ScriptCredential escrowScriptHash) Nothing]
 
   describe "set_script_info" do
     it "switches a spending context to minting under the policy" do
@@ -763,7 +776,7 @@ spec = do
       V3.txInfoId (V3.scriptContextTxInfo ctx)
         `shouldBe` V3.TxId (Builtins.toBuiltin @ByteString (fromString (replicate 32 '\x8a')))
 
-    it "records the redeemers of the transaction in the given order" do
+    it "orders transaction redeemers and uses the running redeemer for its purpose" do
       ctx <-
         patchedContext
           hashes
@@ -777,17 +790,17 @@ spec = do
               "redeemers": [
                 {
                   "purpose": {
-                    "type": "spending",
-                    "utxo_ref": "\#33:0"
-                  },
-                  "redeemer": "I 1"
-                },
-                {
-                  "purpose": {
                     "type": "minting",
                     "policy_id": "@escrow_script_hash"
                   },
                   "redeemer": "I 2"
+                },
+                {
+                  "purpose": {
+                    "type": "spending",
+                    "utxo_ref": "\#33:0"
+                  },
+                  "redeemer": "I 9"
                 }
               ]
             }
@@ -839,12 +852,12 @@ spec = do
         (\out -> (V3.txOutDatum out, V3.txOutReferenceScript out))
         (contextOutputs ctx)
         `shouldBe` [
-                     ( V3.NoOutputDatum
-                     , Just (V3.ScriptHash (Builtins.toBuiltin @ByteString "\xca\xfe"))
-                     )
-                   ,
                      ( V3.OutputDatum (V3.Datum (V3.toBuiltinData (42 :: Integer)))
                      , Just escrowScriptHash
+                     )
+                   ,
+                     ( V3.NoOutputDatum
+                     , Just (V3.ScriptHash (Builtins.toBuiltin @ByteString "\xca\xfe"))
                      )
                    ]
 
@@ -854,15 +867,15 @@ spec = do
           hashes
           [__i|[{
             "op": "add_input_utxo",
-            "utxo_ref": "\#33:0",
+            "utxo_ref": "\#34:0",
             "value": {
               "lovelace": 75000000
             },
-            "is_own_input": true,
+            "is_own_input": false,
             "reference_script": "@escrow_script_hash"
           }]|]
       fmap (V3.txOutReferenceScript . V3.txInInfoResolved) (contextInputs ctx)
-        `shouldBe` [Just escrowScriptHash]
+        `shouldBe` [Nothing, Just escrowScriptHash]
 
     it "leaves the reference script empty when the field is absent" do
       ctx <-
