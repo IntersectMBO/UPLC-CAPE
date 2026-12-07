@@ -1,6 +1,6 @@
 {
   "benchmark": "factorial",
-  "generated_at": "2026-12-07T14:20:54Z",
+  "generated_at": "2026-12-07T14:50:01Z",
   "positive_cases": [
     "factorial_0",
     "factorial_1",

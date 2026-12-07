@@ -1,6 +1,6 @@
 {
   "benchmark": "htlc",
-  "generated_at": "2026-12-07T14:21:02Z",
+  "generated_at": "2026-12-07T14:50:12Z",
   "positive_cases": [
     "claim_well_before_timeout",
     "claim_just_before_timeout",
@@ -9,7 +9,7 @@
   ],
   "submissions": [
     {
-      "timestamp": "2026-12-07T13:46:32Z",
+      "timestamp": "2026-12-07T14:28:37Z",
       "compiler": "Plinth",
       "version": "1.45.0.0",
       "user": "Unisay",
@@ -53,12 +53,12 @@
         "scripts_per_tx": 201,
         "scripts_per_block": 758,
         "excluded_count": 21,
-        "excluded_cpu_sum": 223789161,
-        "excluded_mem_sum": 675136
+        "excluded_cpu_sum": 219818207,
+        "excluded_mem_sum": 674748
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:33Z",
+      "timestamp": "2026-12-07T14:28:38Z",
       "compiler": "Plinth",
       "version": "1.45.0.0",
       "user": "Unisay",
@@ -102,12 +102,12 @@
         "scripts_per_tx": 138,
         "scripts_per_block": 581,
         "excluded_count": 21,
-        "excluded_cpu_sum": 300061976,
-        "excluded_mem_sum": 929986
+        "excluded_cpu_sum": 291277206,
+        "excluded_mem_sum": 889086
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:34Z",
+      "timestamp": "2026-12-07T14:28:39Z",
       "compiler": "Plinth",
       "version": "1.61.0.0",
       "user": "Unisay",
@@ -151,12 +151,12 @@
         "scripts_per_tx": 200,
         "scripts_per_block": 873,
         "excluded_count": 21,
-        "excluded_cpu_sum": 195374538,
-        "excluded_mem_sum": 716181
+        "excluded_cpu_sum": 194589432,
+        "excluded_mem_sum": 715667
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:34Z",
+      "timestamp": "2026-12-07T14:28:39Z",
       "compiler": "Plinth",
       "version": "1.64.0.0",
       "user": "Unisay",
@@ -200,12 +200,12 @@
         "scripts_per_tx": 261,
         "scripts_per_block": 860,
         "excluded_count": 21,
-        "excluded_cpu_sum": 173661471,
-        "excluded_mem_sum": 392236
+        "excluded_cpu_sum": 169690517,
+        "excluded_mem_sum": 391848
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:35Z",
+      "timestamp": "2026-12-07T14:28:40Z",
       "compiler": "Plinth",
       "version": "1.64.0.0",
       "user": "Unisay",
@@ -249,12 +249,12 @@
         "scripts_per_tx": 281,
         "scripts_per_block": 1227,
         "excluded_count": 21,
-        "excluded_cpu_sum": 145800713,
-        "excluded_mem_sum": 452405
+        "excluded_cpu_sum": 145064783,
+        "excluded_mem_sum": 451955
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:36Z",
+      "timestamp": "2026-12-07T14:28:41Z",
       "compiler": "Plinth",
       "version": "1.65.0.0",
       "user": "Unisay",
@@ -298,12 +298,12 @@
         "scripts_per_tx": 348,
         "scripts_per_block": 1285,
         "excluded_count": 21,
-        "excluded_cpu_sum": 110485871,
-        "excluded_mem_sum": 300263
+        "excluded_cpu_sum": 107546613,
+        "excluded_mem_sum": 300133
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:36Z",
+      "timestamp": "2026-12-07T14:28:42Z",
       "compiler": "Plinth",
       "version": "1.65.0.0",
       "user": "Unisay",
@@ -347,12 +347,12 @@
         "scripts_per_tx": 249,
         "scripts_per_block": 832,
         "excluded_count": 21,
-        "excluded_cpu_sum": 214499676,
-        "excluded_mem_sum": 464134
+        "excluded_cpu_sum": 212502552,
+        "excluded_mem_sum": 463488
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:37Z",
+      "timestamp": "2026-12-07T14:28:42Z",
       "compiler": "Plinth",
       "version": "1.67.0.0",
       "user": "Unisay",
@@ -396,12 +396,12 @@
         "scripts_per_tx": 350,
         "scripts_per_block": 1264,
         "excluded_count": 21,
-        "excluded_cpu_sum": 120150317,
-        "excluded_mem_sum": 323707
+        "excluded_cpu_sum": 117211059,
+        "excluded_mem_sum": 323577
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:38Z",
+      "timestamp": "2026-12-07T14:28:43Z",
       "compiler": "Plinth",
       "version": "1.67.0.0",
       "user": "Unisay",
@@ -445,12 +445,12 @@
         "scripts_per_tx": 316,
         "scripts_per_block": 1379,
         "excluded_count": 21,
-        "excluded_cpu_sum": 105537713,
-        "excluded_mem_sum": 398373
+        "excluded_cpu_sum": 98851507,
+        "excluded_mem_sum": 358051
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:39Z",
+      "timestamp": "2026-12-07T14:28:44Z",
       "compiler": "Plinth",
       "version": "1.71.0.0",
       "user": "Unisay",
@@ -494,12 +494,12 @@
         "scripts_per_tx": 353,
         "scripts_per_block": 1268,
         "excluded_count": 21,
-        "excluded_cpu_sum": 116950317,
-        "excluded_mem_sum": 303707
+        "excluded_cpu_sum": 114011059,
+        "excluded_mem_sum": 303577
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:39Z",
+      "timestamp": "2026-12-07T14:28:44Z",
       "compiler": "Scalus",
       "version": "0.16.0",
       "user": "Unisay",
@@ -543,12 +543,12 @@
         "scripts_per_tx": 185,
         "scripts_per_block": 685,
         "excluded_count": 21,
-        "excluded_cpu_sum": 230063301,
-        "excluded_mem_sum": 627810
+        "excluded_cpu_sum": 224659593,
+        "excluded_mem_sum": 607036
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:40Z",
+      "timestamp": "2026-12-07T14:28:45Z",
       "compiler": "Scalus",
       "version": "0.17.0",
       "user": "Unisay",
@@ -592,12 +592,12 @@
         "scripts_per_tx": 272,
         "scripts_per_block": 927,
         "excluded_count": 21,
-        "excluded_cpu_sum": 163173269,
-        "excluded_mem_sum": 392615
+        "excluded_cpu_sum": 159950027,
+        "excluded_mem_sum": 392421
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:41Z",
+      "timestamp": "2026-12-07T14:28:46Z",
       "compiler": "Scalus",
       "version": "0.18.2",
       "user": "Unisay",
@@ -641,12 +641,12 @@
         "scripts_per_tx": 272,
         "scripts_per_block": 927,
         "excluded_count": 21,
-        "excluded_cpu_sum": 163173269,
-        "excluded_mem_sum": 392615
+        "excluded_cpu_sum": 159950027,
+        "excluded_mem_sum": 392421
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:41Z",
+      "timestamp": "2026-12-07T14:28:47Z",
       "compiler": "Scalus",
       "version": "1.3.0",
       "user": "Unisay",
@@ -690,12 +690,12 @@
         "scripts_per_tx": 299,
         "scripts_per_block": 978,
         "excluded_count": 21,
-        "excluded_cpu_sum": 153686403,
-        "excluded_mem_sum": 351207
+        "excluded_cpu_sum": 147263161,
+        "excluded_mem_sum": 331013
       }
     },
     {
-      "timestamp": "2026-12-07T13:46:42Z",
+      "timestamp": "2026-12-07T14:28:48Z",
       "compiler": "Scalus",
       "version": "1.4.0",
       "user": "Alexander Nemish",
@@ -739,8 +739,8 @@
         "scripts_per_tx": 380,
         "scripts_per_block": 1114,
         "excluded_count": 21,
-        "excluded_cpu_sum": 224998786,
-        "excluded_mem_sum": 418792
+        "excluded_cpu_sum": 221231782,
+        "excluded_mem_sum": 418342
       }
     }
   ]
