@@ -309,7 +309,7 @@ Low-level (single files):
 - `metadata.json` - Compiler/contributor info
 - `metrics.json` - Performance measurements
 - `README.md` - Implementation notes
-- `source/` - Optional source code
+- `source/` - `README.md` with the pinned source reference; source files only when they have no external repository
 
 ## Key Constraints
 

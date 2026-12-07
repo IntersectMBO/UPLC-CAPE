@@ -29,8 +29,9 @@ The submission folder **must** contain:
    - The initial file is scaffolded from `submissions/<template-name>/metadata-template.json`.
    - For baseline scenarios, use `"compiler": { "name": "Plinth", ... }`.
 
-4. _(Optional)_ **`source/`**
-   - Original source code (e.g. `fibonacci.plinth`) if you choose to publish it.
+4. **`source/`** (required for compiler-only scenarios, optional otherwise)
+   - `README.md` pointing to the source at a pinned commit: repository, commit, path and build steps.
+   - Source files only if they have no external repository. See [Source Code Reproducibility](doc/submission-guide.md#source-code-reproducibility).
 
 5. **`README.md`**
    - Implementation notes using the template from `submissions/<template-name>/benchmark-README-template.md`.
@@ -90,7 +91,7 @@ For those who prefer not to modify the nix environment:
    cape submission verify --all
    ```
 
-4. (Optional) Add `source/` if you wish to share your source code.
+4. Add `source/README.md` (required for compiler-only scenarios, optional otherwise). It points to your source at a pinned commit, or, if the source has no external repository, sits next to the source files in `source/` and gives the build steps.
 5. Commit and push to your fork.
 6. Open a pull request against the `main` branch.
 

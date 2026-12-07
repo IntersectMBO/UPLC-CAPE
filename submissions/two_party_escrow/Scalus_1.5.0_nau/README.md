@@ -29,7 +29,7 @@
 
 ### Build Instructions
 
-See [source/README.md](source/README.md): a scala-cli build that compiles the validator at this commit with the released Scalus 1.5.0 compiler from Maven Central.
+See [source/README.md](source/README.md): a scala-cli build in [Unisay/scalus-cape-submissions](https://github.com/Unisay/scalus-cape-submissions/tree/9eee47bfdff62dfa36a27a6e94202b071cb375e4/nau/two_party_escrow) compiles the validator at this commit with the released Scalus 1.5.0 compiler from Maven Central.
 
 ### Compilation Configuration
 

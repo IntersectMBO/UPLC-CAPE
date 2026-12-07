@@ -20,12 +20,12 @@
 
 - **Source Available**: `<true|false>`
 
-#### For Inline Source (if using `source/` directory):
+#### For Inline Source (only if the source has no external repository):
 
 - **Source Location**: `source/` directory in this submission
 - **Build Instructions**: See `source/README.md`
 
-#### For External Repository (recommended approach):
+#### Or, for External Repository (recommended approach):
 
 - **Direct Link**: [SourceFile.ext](https://github.com/username/repo/blob/{tag-or-commit}/path/to/file)
 - **Repository**: `<repository URL>`
