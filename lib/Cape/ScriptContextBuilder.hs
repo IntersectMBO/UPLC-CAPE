@@ -17,6 +17,7 @@ import Control.Monad (foldM)
 import Data.Aeson (FromJSON (..))
 import Data.Aeson qualified as Json
 import Data.ByteString qualified as BS
+import Data.List qualified as HaskellList
 import Data.Map.Strict qualified as OrderedMap
 import Data.Set qualified as Set
 import Data.Text qualified as Text
@@ -90,6 +91,7 @@ data ScriptContextBuilder = ScriptContextBuilder
 -- | Errors that can occur during ScriptContext building
 data BuildError
   = MissingSpendingInput TxOutRef
+  | DuplicateInput TxOutRef
   | InvalidBaseline Text.Text
   | PatchApplicationError Text.Text PatchOperation
   | IncompatiblePatches Text.Text
@@ -214,8 +216,8 @@ applyPatch ctx patch =
           inputAddr = fromMaybe defaultAddr explicitAddr
           newTxIn =
             TxInInfo txOutRef (TxOut inputAddr value outputDatum referenceScript)
-          updatedInputs = insertInput newTxIn (txInfoInputs txInfo)
-          updatedTxInfo = txInfo {txInfoInputs = updatedInputs}
+      updatedInputs <- insertInput newTxIn (txInfoInputs txInfo)
+      let updatedTxInfo = txInfo {txInfoInputs = updatedInputs}
           updatedCtx = ctx {scriptContextTxInfo = updatedTxInfo}
       -- If this is the script's own input, also update the spending script info
       if isOwnInput
@@ -231,8 +233,8 @@ applyPatch ctx patch =
         else pure updatedCtx
     AddInputUTXORaw txIn -> do
       let txInfo = scriptContextTxInfo ctx
-          updatedInputs = insertInput txIn (txInfoInputs txInfo)
-          updatedTxInfo = txInfo {txInfoInputs = updatedInputs}
+      updatedInputs <- insertInput txIn (txInfoInputs txInfo)
+      let updatedTxInfo = txInfo {txInfoInputs = updatedInputs}
       pure $ ctx {scriptContextTxInfo = updatedTxInfo}
     -- Mirror the ledger's translation of a transaction validity interval
     -- (cardano-ledger, Cardano.Ledger.Conway.TxInfo.transValidityInterval):
@@ -308,6 +310,9 @@ applyPatch ctx patch =
       let txInfo = scriptContextTxInfo ctx
       pure $ ctx {scriptContextTxInfo = txInfo {txInfoId = txId}}
     SetRedeemers redeemers -> do
+      let purposes = map fst redeemers
+      when (purposes /= HaskellList.nub purposes) $
+        Left (PatchApplicationError "Duplicate purpose in set_redeemers" patch)
       let txInfo = scriptContextTxInfo ctx
           entries =
             [(scriptPurpose purpose, redeemer) | (purpose, redeemer) <- redeemers]
@@ -317,10 +322,12 @@ applyPatch ctx patch =
               txInfo {txInfoRedeemers = Map.unsafeFromSOPList entries}
           }
   where
-    insertInput input inputs =
-      List.fromSOP $
-        OrderedMap.elems $
-          OrderedMap.fromList [(txInInfoOutRef i, i) | i <- List.toSOP inputs <> [input]]
+    insertInput input inputs = do
+      let ref = txInInfoOutRef input
+          (before, after) = span ((< ref) . txInInfoOutRef) (List.toSOP inputs)
+      when (fmap txInInfoOutRef (listToMaybe after) == Just ref) $
+        Left (DuplicateInput ref)
+      pure (List.fromSOP (before <> (input : after)))
 
     scriptPurpose = \case
       SpendingPurpose txOutRef -> Spending txOutRef

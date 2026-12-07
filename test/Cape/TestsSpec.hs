@@ -707,7 +707,7 @@ spec = do
           hashes
           [__i|[{
             "op": "add_input_utxo",
-            "utxo_ref": "\#33:0",
+            "utxo_ref": "\#34:0",
             "address": {
               "type": "script",
               "script_hash": "@escrow_script_hash"
@@ -718,7 +718,7 @@ spec = do
             "is_own_input": false
           }]|]
       fmap (V3.txOutAddress . V3.txInInfoResolved) (contextInputs ctx)
-        `shouldBe` [V3.Address (V3.ScriptCredential escrowScriptHash) Nothing]
+        `shouldEndWith` [V3.Address (V3.ScriptCredential escrowScriptHash) Nothing]
 
   describe "set_script_info" do
     it "switches a spending context to minting under the policy" do
@@ -859,7 +859,7 @@ spec = do
           hashes
           [__i|[{
             "op": "add_input_utxo",
-            "utxo_ref": "\#33:0",
+            "utxo_ref": "\#34:0",
             "value": {
               "lovelace": 75000000
             },
@@ -867,7 +867,7 @@ spec = do
             "reference_script": "@escrow_script_hash"
           }]|]
       fmap (V3.txOutReferenceScript . V3.txInInfoResolved) (contextInputs ctx)
-        `shouldBe` [Just escrowScriptHash]
+        `shouldBe` [Nothing, Just escrowScriptHash]
 
     it "leaves the reference script empty when the field is absent" do
       ctx <-

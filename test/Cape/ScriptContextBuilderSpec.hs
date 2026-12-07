@@ -11,6 +11,16 @@ import PlutusTx.Data.AssocMap qualified as Map
 import PlutusTx.Data.List qualified as List
 import Test.Hspec
 
+testOwnInput :: PatchOperation
+testOwnInput =
+  AddInputUTXO
+    (TxOutRef (TxId "33") 0)
+    Nothing
+    (singleton adaSymbol adaToken 2000000)
+    True
+    NoOutputDatum
+    Nothing
+
 spec :: Spec
 spec = do
   describe "createBaseline" do
@@ -270,9 +280,8 @@ spec = do
             value1 = singleton adaSymbol adaToken 25000000
             value2 = singleton adaSymbol adaToken 50000000
             patches =
-              [ AddInputUTXO txOutRef2 Nothing value2 False NoOutputDatum Nothing
+              [ AddInputUTXO txOutRef2 Nothing value2 True NoOutputDatum Nothing
               , AddInputUTXO txOutRef1 Nothing value1 False NoOutputDatum Nothing
-              , AddInputUTXO txOutRef2 Nothing value2 True NoOutputDatum Nothing
               ]
             result = applyPatches patches baseline
         case result of
@@ -574,6 +583,18 @@ spec = do
         Left err -> expectationFailure $ "Unexpected error: " <> show err
 
   describe "buildScriptContext" do
+    it "rejects a repeated input reference" do
+      let result =
+            buildScriptContext
+              (ScriptContextBuilder SpendingBaseline [testOwnInput, testOwnInput])
+      leftToMaybe result `shouldBe` Just (DuplicateInput (TxOutRef (TxId "33") 0))
+
+    it "rejects duplicate explicit redeemer purposes" do
+      let entry = (SpendingPurpose (TxOutRef (TxId "33") 0), Redeemer (toBuiltinData ()))
+          patch = SetRedeemers [entry, entry]
+      leftToMaybe (applyPatch (createBaseline SpendingBaseline) patch)
+        `shouldBe` Just (PatchApplicationError "Duplicate purpose in set_redeemers" patch)
+
     it "rejects a spending reference absent from the transaction inputs" do
       buildScriptContext (ScriptContextBuilder SpendingBaseline [])
         `shouldSatisfy` \case
@@ -587,7 +608,7 @@ spec = do
           builder =
             ScriptContextBuilder
               SpendingBaseline
-              [ SetMintingScript (CurrencySymbol "policy")
+              [ testOwnInput
               , AddSignature pkh1
               , AddSignature pkh2
               , SetRedeemer redeemer
@@ -663,7 +684,7 @@ spec = do
             builder =
               ScriptContextBuilder
                 SpendingBaseline
-                [SetMintingScript (CurrencySymbol "policy"), SetRedeemer redeemer]
+                [testOwnInput, SetRedeemer redeemer]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -693,7 +714,7 @@ spec = do
             builder =
               ScriptContextBuilder
                 SpendingBaseline
-                [SetMintingScript (CurrencySymbol "policy"), SetRedeemer redeemer]
+                [testOwnInput, SetRedeemer redeemer]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -720,7 +741,7 @@ spec = do
             builder =
               ScriptContextBuilder
                 SpendingBaseline
-                [SetMintingScript (CurrencySymbol "policy"), SetRedeemer redeemer]
+                [testOwnInput, SetRedeemer redeemer]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -750,7 +771,7 @@ spec = do
             builder =
               ScriptContextBuilder
                 SpendingBaseline
-                [ SetMintingScript (CurrencySymbol "policy")
+                [ testOwnInput
                 , SetRedeemer redeemer
                 , AddSignature pubKeyHash
                 ]
@@ -786,7 +807,7 @@ spec = do
             builder =
               ScriptContextBuilder
                 SpendingBaseline
-                [SetMintingScript (CurrencySymbol "policy"), SetRedeemer redeemer]
+                [testOwnInput, SetRedeemer redeemer]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -805,7 +826,7 @@ spec = do
             builder =
               ScriptContextBuilder
                 SpendingBaseline
-                [SetMintingScript (CurrencySymbol "policy"), SetRedeemer redeemer]
+                [testOwnInput, SetRedeemer redeemer]
 
         case buildScriptContext builder of
           Right originalContext -> do
@@ -832,7 +853,7 @@ spec = do
             builder =
               ScriptContextBuilder
                 SpendingBaseline
-                [ SetMintingScript (CurrencySymbol "policy")
+                [ testOwnInput
                 , SetRedeemer redeemer
                 , AddSignature pubKeyHash
                 ]

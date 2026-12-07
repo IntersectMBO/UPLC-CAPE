@@ -66,20 +66,19 @@ Details that a suite author needs:
 - **Old literals keep their reading.** A `script_hash` or `pubkey_hash` literal is still taken as its raw ASCII bytes, and a `utxo_ref` without `#` still uses the characters of the id. Only the new forms give real bytes. A reference that does not point to a bytestring fails; it does not fall back to ASCII.
 - **`set_mint` builds what the ledger builds.** It goes through `PlutusCore.Value`, the path `buildValue` takes: policies and token names in ascending byte order, duplicates summed, zero quantities dropped. The result has no ADA entry, and ADA in `assets` is an error.
 - **The running purpose uses `set_redeemer`.** The builder includes it in the transaction redeemer map alongside the other purposes supplied by `set_redeemers`.
-- **Inputs, outputs and signatories are still prepended.** A suite lists them in reverse to get the ledger's order ([#271](https://github.com/IntersectMBO/UPLC-CAPE/issues/271)).
+- Inputs are sorted by transaction reference. A repeated reference is a fixture error. Outputs follow patch order, and signatories are sorted and deduplicated.
 
 `cape submission verify` now validates the scenario's suite against `schemas/cape-tests.schema.json`.
 
 ### Positive Consequences
 
 - A suite can describe a minting policy, a script with two purposes, and a transaction with realistic sizes and a complete redeemers map.
-- Existing suites are untouched: the `htlc` and `linear_vesting` contexts are identical before and after, under both the production and the preview evaluator.
 - A scenario can test what it permits: staking credentials, reference scripts, mints of other policies.
 
 ### Negative Consequences
 
-- A hash has two readings, bytes behind a reference and ASCII in a literal. This stays until the placeholders themselves change ([#273](https://github.com/IntersectMBO/UPLC-CAPE/issues/273)).
-- The builder does not check that a context is one the ledger could build: sorted inputs, conserved value, a redeemer for each script run. A scenario that depends on it checks its own fixtures, as `test/Cape/TwoPartyEscrowFixturesSpec.hs` does.
+- A hash reference resolves to the bytes it names. A literal address hash is read as ASCII.
+- The builder checks the spending reference and includes the running redeemer. Scenarios still check value conservation, the consistency of minting and withdrawal purposes with the transaction fields, and redeemers for other script runs.
 - Withdrawals, certificates, votes, proposals, reference inputs and datum hashes still cannot be expressed.
 
 ## Pros and Cons of the Options
