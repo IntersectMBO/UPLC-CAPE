@@ -1,6 +1,6 @@
 {
   "benchmark": "htlc",
-  "generated_at": "2026-12-07T13:58:58Z",
+  "generated_at": "2026-12-07T14:21:02Z",
   "positive_cases": [
     "claim_well_before_timeout",
     "claim_just_before_timeout",

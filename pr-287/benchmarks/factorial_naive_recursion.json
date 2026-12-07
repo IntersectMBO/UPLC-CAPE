@@ -1,6 +1,6 @@
 {
   "benchmark": "factorial_naive_recursion",
-  "generated_at": "2026-12-07T13:58:52Z",
+  "generated_at": "2026-12-07T14:20:56Z",
   "positive_cases": [
     "factorial_0",
     "factorial_1",

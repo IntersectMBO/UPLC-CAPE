@@ -1,6 +1,6 @@
 {
   "benchmark": "linear_vesting",
-  "generated_at": "2026-12-07T13:59:00Z",
+  "generated_at": "2026-12-07T14:21:03Z",
   "positive_cases": [
     "partial_unlock_first_installment",
     "partial_unlock_mid_vesting",
