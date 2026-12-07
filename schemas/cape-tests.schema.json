@@ -561,6 +561,16 @@
         }
       ]
     },
+    "script_credential": {
+      "type": "object",
+      "description": "Script credential",
+      "properties": {
+        "type": { "const": "script" },
+        "script_hash": { "$ref": "#/$defs/script_hash" }
+      },
+      "required": ["type", "script_hash"],
+      "additionalProperties": false
+    },
     "credential_spec": {
       "type": "object",
       "description": "Payment or staking credential",
@@ -568,16 +578,7 @@
         "propertyName": "type"
       },
       "oneOf": [
-        {
-          "type": "object",
-          "description": "Script credential",
-          "properties": {
-            "type": { "const": "script" },
-            "script_hash": { "$ref": "#/$defs/script_hash" }
-          },
-          "required": ["type", "script_hash"],
-          "additionalProperties": false
-        },
+        { "$ref": "#/$defs/script_credential" },
         {
           "type": "object",
           "description": "Public key credential",
@@ -640,7 +641,7 @@
           "properties": {
             "type": { "const": "rewarding" },
             "credential": {
-              "$ref": "#/$defs/credential_spec"
+              "$ref": "#/$defs/script_credential"
             }
           },
           "required": ["type", "credential"],
@@ -674,7 +675,7 @@
           "properties": {
             "type": { "const": "rewarding" },
             "credential": {
-              "$ref": "#/$defs/credential_spec"
+              "$ref": "#/$defs/script_credential"
             }
           },
           "required": ["type", "credential"],

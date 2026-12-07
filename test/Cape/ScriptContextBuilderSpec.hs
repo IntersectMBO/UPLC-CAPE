@@ -395,6 +395,11 @@ spec = do
           Right _ -> expectationFailure "Expected RewardingScript"
           Left err -> expectationFailure $ "Unexpected error: " <> show err
 
+      it "rejects a public key withdrawal as the running script" do
+        let patch = SetRewardingScript (PubKeyCredential (PubKeyHash "stake"))
+        leftToMaybe (applyPatch (createBaseline SpendingBaseline) patch)
+          `shouldBe` Just (IncompatiblePatches "Rewarding purpose requires a script credential")
+
     context "SetMint" do
       it "replaces the mint field" do
         let mintOf quantity =
@@ -652,6 +657,12 @@ spec = do
             buildScriptContext
               (ScriptContextBuilder SpendingBaseline [testOwnInput, testOwnInput])
       leftToMaybe result `shouldBe` Just (DuplicateInput (TxOutRef (TxId "33") 0))
+
+    it "rejects an explicit redeemer for a public key withdrawal" do
+      let purpose = RewardingPurpose (PubKeyCredential (PubKeyHash "stake"))
+          patch = SetRedeemers [(purpose, Redeemer (toBuiltinData ()))]
+      leftToMaybe (applyPatch (createBaseline SpendingBaseline) patch)
+        `shouldBe` Just (IncompatiblePatches "Rewarding purpose requires a script credential")
 
     it "rejects duplicate explicit redeemer purposes" do
       let entry = (SpendingPurpose (TxOutRef (TxId "33") 0), Redeemer (toBuiltinData ()))

@@ -107,7 +107,11 @@ buildScriptContext ScriptContextBuilder {baselineType, patches} = do
   purpose <- case scriptContextScriptInfo ctx of
     SpendingScript ref _ -> case ownInputs of
       [] -> Left (MissingSpendingInput ref)
-      [_] -> Right (Spending ref)
+      [ownRef]
+        | ownRef == ref
+            && any ((== ref) . txInInfoOutRef) (List.toSOP (txInfoInputs info)) ->
+            Right (Spending ref)
+        | otherwise -> Left (MissingSpendingInput ref)
       _ ->
         Left
           (IncompatiblePatches "Multiple inputs designated as the running script input")
@@ -134,8 +138,7 @@ orderRedeemers entries = do
       key <- case purpose of
         Spending ref -> Right (SpendKey ref)
         Minting cs -> Right (MintKey cs)
-        Rewarding (ScriptCredential h) -> Right (WithdrawScriptKey h)
-        Rewarding (PubKeyCredential h) -> Right (WithdrawKeyHash h)
+        Rewarding credential -> WithdrawScriptKey <$> rewardingScriptHash credential
         _ -> Left (IncompatiblePatches "Unsupported redeemer purpose")
       pure (key, entry)
 
@@ -144,8 +147,12 @@ data RedeemerKey
   = SpendKey TxOutRef
   | MintKey CurrencySymbol
   | WithdrawScriptKey ScriptHash
-  | WithdrawKeyHash PubKeyHash
   deriving stock (Eq, Ord)
+
+rewardingScriptHash :: Credential -> Either BuildError ScriptHash
+rewardingScriptHash = \case
+  ScriptCredential h -> Right h
+  PubKeyCredential _ -> Left (IncompatiblePatches "Rewarding purpose requires a script credential")
 
 -- | Create a baseline ScriptContext template
 createBaseline :: BaselineType -> ScriptContext
@@ -312,7 +319,8 @@ applyPatch ctx patch =
       pure $ ctx {scriptContextTxInfo = txInfo {txInfoOutputs = updatedOutputs}}
     SetMintingScript policyId ->
       pure $ ctx {scriptContextScriptInfo = MintingScript policyId}
-    SetRewardingScript credential ->
+    SetRewardingScript credential -> do
+      _ <- rewardingScriptHash credential
       pure $ ctx {scriptContextScriptInfo = RewardingScript credential}
     SetMint mint -> do
       let txInfo = scriptContextTxInfo ctx

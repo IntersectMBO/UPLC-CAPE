@@ -1,11 +1,13 @@
 # Script Contexts for Scripts with Several Purposes
 
-- Status: accepted; the ordering and baseline defaults are superseded by [Ledger-shaped script contexts](20261207-ledger-shaped-script-contexts.md)
+- Status: superseded by [Ledger-shaped script contexts](20261207-ledger-shaped-script-contexts.md)
 - Deciders: Unisay
 - Date: 2026-11-13
 - Tags: tests, schema, scenarios
 
 Technical Story: [#272](https://github.com/IntersectMBO/UPLC-CAPE/issues/272)
+
+The later decision replaces the ordering rules and baseline defaults. The multi-purpose patch format remains in use.
 
 ## Context and Problem Statement
 
