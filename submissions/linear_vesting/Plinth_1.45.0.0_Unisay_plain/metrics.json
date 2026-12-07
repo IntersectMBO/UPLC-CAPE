@@ -177,11 +177,11 @@
       "name": "partial_unlock_datum_missing"
     },
     {
-      "cpu_units": 172128834,
+      "cpu_units": 166544064,
       "description": "PartialUnlock with two script inputs should fail (double satisfaction attack)",
       "execution_result": "success",
       "included_in_aggregates": false,
-      "memory_units": 604811,
+      "memory_units": 583911,
       "name": "partial_unlock_double_satisfaction"
     },
     {
@@ -248,12 +248,12 @@
     "excluded": {
       "count": 23,
       "cpu_units": {
-        "maximum": 172128834,
-        "sum": 1999160277
+        "maximum": 166544064,
+        "sum": 1993575507
       },
       "memory_units": {
-        "maximum": 604811,
-        "sum": 7115557
+        "maximum": 583911,
+        "sum": 7094657
       }
     },
     "execution_fee_lovelace": 201871,
@@ -273,7 +273,7 @@
     "tx_memory_budget_pct": 3.4743939393939396
   },
   "scenario": "linear_vesting",
-  "timestamp": "2026-12-07T13:46:23Z",
+  "timestamp": "2026-12-07T14:28:29Z",
   "version": "2.0.0",
   "notes": "Generated using UPLC-CAPE measure tool"
 }

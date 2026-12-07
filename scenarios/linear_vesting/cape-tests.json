@@ -752,8 +752,24 @@
                     }
                   ]
                 },
-                "is_own_input": true,
-                "datum": "@vesting_datum"
+                "is_own_input": false,
+                "datum": "@vesting_datum",
+                "address": {
+                  "type": "script",
+                  "script_hash": "@vesting_script_hash"
+                }
+              },
+              {
+                "op": "set_redeemers",
+                "redeemers": [
+                  {
+                    "purpose": {
+                      "type": "spending",
+                      "utxo_ref": "#4444444444444444444444444444444444444444444444444444444444444444:0"
+                    },
+                    "redeemer": "Constr 0 []"
+                  }
+                ]
               }
             ]
           }

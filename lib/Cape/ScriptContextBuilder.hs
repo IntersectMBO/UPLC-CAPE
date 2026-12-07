@@ -103,21 +103,32 @@ buildScriptContext ScriptContextBuilder {baselineType, patches} = do
   let baseline = createBaseline baselineType
   ctx <- applyPatches patches baseline
   let info = scriptContextTxInfo ctx
-      inputs = List.toSOP (txInfoInputs info)
+      ownInputs = [ref | AddInputUTXO ref _ _ True _ _ <- patches]
   purpose <- case scriptContextScriptInfo ctx of
-    SpendingScript ref _ | any ((== ref) . txInInfoOutRef) inputs -> Right (Spending ref)
-    SpendingScript ref _ -> Left (MissingSpendingInput ref)
+    SpendingScript ref _ -> case ownInputs of
+      [] -> Left (MissingSpendingInput ref)
+      [_] -> Right (Spending ref)
+      _ ->
+        Left
+          (IncompatiblePatches "Multiple inputs designated as the running script input")
     MintingScript cs -> Right (Minting cs)
     RewardingScript credential -> Right (Rewarding credential)
     _ -> Left (IncompatiblePatches "Unsupported script purpose")
   let entries =
         Map.toSOPList (txInfoRedeemers info) <> [(purpose, scriptContextRedeemer ctx)]
-  ordered <- OrderedMap.fromList <$> traverse keyEntry entries
+  ordered <- orderRedeemers entries
   pure
     ctx
       { scriptContextTxInfo =
-          info {txInfoRedeemers = Map.unsafeFromSOPList (OrderedMap.elems ordered)}
+          info {txInfoRedeemers = ordered}
       }
+
+orderRedeemers ::
+  [(ScriptPurpose, Redeemer)] ->
+  Either BuildError (Map.Map ScriptPurpose Redeemer)
+orderRedeemers entries = do
+  ordered <- OrderedMap.fromList <$> traverse keyEntry entries
+  pure (Map.unsafeFromSOPList (OrderedMap.elems ordered))
   where
     keyEntry entry@(purpose, _) = do
       key <- case purpose of
@@ -216,6 +227,9 @@ applyPatch ctx patch =
           inputAddr = fromMaybe defaultAddr explicitAddr
           newTxIn =
             TxInInfo txOutRef (TxOut inputAddr value outputDatum referenceScript)
+      case (isOwnInput, addressCredential inputAddr) of
+        (True, PubKeyCredential _) -> Left (PatchApplicationError "Own input requires a script credential" patch)
+        _ -> pure ()
       updatedInputs <- insertInput newTxIn (txInfoInputs txInfo)
       let updatedTxInfo = txInfo {txInfoInputs = updatedInputs}
           updatedCtx = ctx {scriptContextTxInfo = updatedTxInfo}
@@ -316,18 +330,17 @@ applyPatch ctx patch =
       let txInfo = scriptContextTxInfo ctx
           entries =
             [(scriptPurpose purpose, redeemer) | (purpose, redeemer) <- redeemers]
-      pure $
-        ctx
-          { scriptContextTxInfo =
-              txInfo {txInfoRedeemers = Map.unsafeFromSOPList entries}
-          }
+      ordered <- orderRedeemers entries
+      pure ctx {scriptContextTxInfo = txInfo {txInfoRedeemers = ordered}}
   where
     insertInput input inputs = do
-      let ref = txInInfoOutRef input
-          (before, after) = span ((< ref) . txInInfoOutRef) (List.toSOP inputs)
-      when (fmap txInInfoOutRef (listToMaybe after) == Just ref) $
-        Left (DuplicateInput ref)
-      pure (List.fromSOP (before <> (input : after)))
+      let add acc i =
+            let ref = txInInfoOutRef i
+             in if OrderedMap.member ref acc
+                  then Left (DuplicateInput ref)
+                  else Right (OrderedMap.insert ref i acc)
+      List.fromSOP . OrderedMap.elems
+        <$> foldM add OrderedMap.empty (input : List.toSOP inputs)
 
     scriptPurpose = \case
       SpendingPurpose txOutRef -> Spending txOutRef

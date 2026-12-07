@@ -137,11 +137,11 @@
       "name": "claim_infinite_upper_bound"
     },
     {
-      "cpu_units": 25075087,
+      "cpu_units": 23463466,
       "description": "Claim with two script inputs should fail (double satisfaction attack)",
       "execution_result": "success",
       "included_in_aggregates": false,
-      "memory_units": 64362,
+      "memory_units": 64265,
       "name": "claim_double_satisfaction"
     },
     {
@@ -193,11 +193,11 @@
       "name": "refund_infinite_lower_bound"
     },
     {
-      "cpu_units": 24019057,
+      "cpu_units": 22407436,
       "description": "Refund with two script inputs should fail (double satisfaction attack)",
       "execution_result": "success",
       "included_in_aggregates": false,
-      "memory_units": 64127,
+      "memory_units": 64030,
       "name": "refund_double_satisfaction"
     }
   ],
@@ -216,12 +216,12 @@
     "excluded": {
       "count": 21,
       "cpu_units": {
-        "maximum": 25075087,
-        "sum": 163173269
+        "maximum": 23463466,
+        "sum": 159950027
       },
       "memory_units": {
-        "maximum": 64362,
-        "sum": 392615
+        "maximum": 64265,
+        "sum": 392421
       }
     },
     "execution_fee_lovelace": 19572,
@@ -241,7 +241,7 @@
     "tx_memory_budget_pct": 0.3673818181818182
   },
   "scenario": "htlc",
-  "timestamp": "2026-12-07T13:46:40Z",
+  "timestamp": "2026-12-07T14:28:45Z",
   "version": "2.0.0",
   "notes": "Generated using UPLC-CAPE measure tool"
 }

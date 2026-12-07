@@ -56,7 +56,14 @@ patches, which are a JSON array in the cape-tests.json format.
 -}
 patchedContext ::
   Map Text DataStructureEntry -> LByteString -> IO V3.ScriptContext
-patchedContext dataStructures patchesJson = do
+patchedContext = patchedContextWith [testOwnInput]
+
+patchedContextWith ::
+  [PatchOperationSpec] ->
+  Map Text DataStructureEntry ->
+  LByteString ->
+  IO V3.ScriptContext
+patchedContextWith initialPatches dataStructures patchesJson = do
   patches <- case Json.eitherDecode patchesJson of
     Left err -> error ("Failed to parse patches: " <> toText err)
     Right parsed -> pure parsed
@@ -64,7 +71,7 @@ patchedContext dataStructures patchesJson = do
         (emptyInput ScriptContext)
           { tiScriptContext =
               Just
-                (ScriptContextSpec (DirectBaseline SpendingBaseline) (testOwnInput : patches))
+                (ScriptContextSpec (DirectBaseline SpendingBaseline) (initialPatches <> patches))
           }
   resolveTestInput "" (mkSuite (Just dataStructures)) testInput >>= \case
     ResolvedBuiltinData contextData -> pure (V3.unsafeFromBuiltinData contextData)
@@ -617,15 +624,16 @@ spec = do
           }]|]
 
     it "decodes a #-prefixed transaction id from hex" do
-      ctx <- patchedContext mempty (ownInput ("#" <> Text.replicate 32 "3a" <> ":1"))
+      ctx <-
+        patchedContextWith [] mempty (ownInput ("#" <> Text.replicate 32 "3a" <> ":1"))
       ownRef ctx `shouldBe` (fromString (replicate 32 '\x3a'), 1)
 
     it "keeps an unprefixed transaction id as its raw characters" do
-      ctx <- patchedContext mempty (ownInput (Text.replicate 32 "3a" <> ":1"))
+      ctx <- patchedContextWith [] mempty (ownInput (Text.replicate 32 "3a" <> ":1"))
       ownRef ctx `shouldBe` (fromString (concat (replicate 32 "3a")), 1)
 
     it "fails on malformed hex" do
-      patchedContext mempty (ownInput "#3g:0") `shouldThrow` (== ExitFailure 1)
+      patchedContextWith [] mempty (ownInput "#3g:0") `shouldThrow` (== ExitFailure 1)
 
     it "resolves a reference to the text of a utxo_ref, in both forms" do
       let references =
@@ -636,9 +644,9 @@ spec = do
                 )
               , ("legacy_ref", BuiltinDataEntry (Json.String "3a3a:2"))
               ]
-      hexContext <- patchedContext references (ownInput "@hex_ref")
+      hexContext <- patchedContextWith [] references (ownInput "@hex_ref")
       ownRef hexContext `shouldBe` (fromString (replicate 32 '\x3a'), 1)
-      legacyContext <- patchedContext references (ownInput "@legacy_ref")
+      legacyContext <- patchedContextWith [] references (ownInput "@legacy_ref")
       ownRef legacyContext `shouldBe` ("3a3a", 2)
 
   describe "credentials" do
@@ -863,7 +871,7 @@ spec = do
             "value": {
               "lovelace": 75000000
             },
-            "is_own_input": true,
+            "is_own_input": false,
             "reference_script": "@escrow_script_hash"
           }]|]
       fmap (V3.txOutReferenceScript . V3.txInInfoResolved) (contextInputs ctx)

@@ -137,11 +137,11 @@
       "name": "claim_infinite_upper_bound"
     },
     {
-      "cpu_units": 27782727,
+      "cpu_units": 25797250,
       "description": "Claim with two script inputs should fail (double satisfaction attack)",
       "execution_result": "success",
       "included_in_aggregates": false,
-      "memory_units": 63912,
+      "memory_units": 63718,
       "name": "claim_double_satisfaction"
     },
     {
@@ -193,11 +193,11 @@
       "name": "refund_infinite_lower_bound"
     },
     {
-      "cpu_units": 26981318,
+      "cpu_units": 24995841,
       "description": "Refund with two script inputs should fail (double satisfaction attack)",
       "execution_result": "success",
       "included_in_aggregates": false,
-      "memory_units": 63714,
+      "memory_units": 63520,
       "name": "refund_double_satisfaction"
     }
   ],
@@ -216,12 +216,12 @@
     "excluded": {
       "count": 21,
       "cpu_units": {
-        "maximum": 27782727,
-        "sum": 173661471
+        "maximum": 25797250,
+        "sum": 169690517
       },
       "memory_units": {
-        "maximum": 63912,
-        "sum": 392236
+        "maximum": 63718,
+        "sum": 391848
       }
     },
     "execution_fee_lovelace": 20793,
@@ -241,7 +241,7 @@
     "tx_memory_budget_pct": 0.3830181818181818
   },
   "scenario": "htlc",
-  "timestamp": "2026-12-07T13:46:34Z",
+  "timestamp": "2026-12-07T14:28:39Z",
   "version": "2.0.0",
   "notes": "<optional notes>"
 }

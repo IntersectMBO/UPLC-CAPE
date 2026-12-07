@@ -177,11 +177,11 @@
       "name": "partial_unlock_datum_missing"
     },
     {
-      "cpu_units": 35697240,
+      "cpu_units": 34227611,
       "description": "PartialUnlock with two script inputs should fail (double satisfaction attack)",
       "execution_result": "success",
       "included_in_aggregates": false,
-      "memory_units": 104019,
+      "memory_units": 103954,
       "name": "partial_unlock_double_satisfaction"
     },
     {
@@ -248,12 +248,12 @@
     "excluded": {
       "count": 23,
       "cpu_units": {
-        "maximum": 35697240,
-        "sum": 264804183
+        "maximum": 34227611,
+        "sum": 263334554
       },
       "memory_units": {
-        "maximum": 104019,
-        "sum": 761269
+        "maximum": 103954,
+        "sum": 761204
       }
     },
     "execution_fee_lovelace": 37416,
@@ -273,7 +273,7 @@
     "tx_memory_budget_pct": 0.6128909090909092
   },
   "scenario": "linear_vesting",
-  "timestamp": "2026-12-07T13:46:28Z",
+  "timestamp": "2026-12-07T14:28:33Z",
   "version": "2.0.0",
   "notes": "<optional notes>"
 }

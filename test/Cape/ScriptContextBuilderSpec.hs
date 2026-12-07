@@ -583,6 +583,70 @@ spec = do
         Left err -> expectationFailure $ "Unexpected error: " <> show err
 
   describe "buildScriptContext" do
+    it "rejects a non-own script input colliding with the baseline reference" do
+      let ref = TxOutRef (TxId (Builtins.toBuiltin (BS.replicate 32 0))) 0
+          addr = Address (ScriptCredential (ScriptHash "aa")) Nothing
+          patch = AddInputUTXO ref (Just addr) mempty False NoOutputDatum Nothing
+      leftToMaybe (buildScriptContext (ScriptContextBuilder SpendingBaseline [patch]))
+        `shouldBe` Just (MissingSpendingInput ref)
+
+    it "rejects an own input at a public key address" do
+      let addr = Address (PubKeyCredential (PubKeyHash "aa")) Nothing
+          patch =
+            AddInputUTXO
+              (TxOutRef (TxId "33") 0)
+              (Just addr)
+              mempty
+              True
+              NoOutputDatum
+              Nothing
+      leftToMaybe (applyPatch (createBaseline SpendingBaseline) patch)
+        `shouldBe` Just (PatchApplicationError "Own input requires a script credential" patch)
+
+    it "rejects two distinct designated spending inputs" do
+      let anotherInput =
+            AddInputUTXO (TxOutRef (TxId "44") 0) Nothing mempty True NoOutputDatum Nothing
+      leftToMaybe
+        ( buildScriptContext
+            (ScriptContextBuilder SpendingBaseline [testOwnInput, anotherInput])
+        )
+        `shouldBe` Just
+          (IncompatiblePatches "Multiple inputs designated as the running script input")
+
+    it "rejects duplicate references in an initially unsorted input list" do
+      let baseline = createBaseline SpendingBaseline
+          info = scriptContextTxInfo baseline
+          output =
+            TxOut
+              (Address (ScriptCredential (ScriptHash "aa")) Nothing)
+              mempty
+              NoOutputDatum
+              Nothing
+          ref = TxOutRef (TxId "33") 0
+          input = TxInInfo ref output
+          later = TxInInfo (TxOutRef (TxId "44") 0) output
+          ctx =
+            baseline
+              { scriptContextTxInfo = info {txInfoInputs = List.fromSOP [later, input]}
+              }
+      leftToMaybe (applyPatch ctx (AddInputUTXORaw input))
+        `shouldBe` Just (DuplicateInput ref)
+
+    it "orders explicit redeemers on applying the patch" do
+      let baseline = createBaseline SpendingBaseline
+          redeemer = scriptContextRedeemer baseline
+          ref = TxOutRef (TxId "33") 0
+          policy = CurrencySymbol "aa"
+          patch =
+            SetRedeemers
+              [(MintingPurpose policy, redeemer), (SpendingPurpose ref, redeemer)]
+          purposes ctx =
+            map
+              (toBuiltinData . fst)
+              (Map.toSOPList (txInfoRedeemers (scriptContextTxInfo ctx)))
+      (purposes <$> applyPatch baseline patch)
+        `shouldBe` Right (map toBuiltinData [Spending ref, Minting policy])
+
     it "rejects a repeated input reference" do
       let result =
             buildScriptContext

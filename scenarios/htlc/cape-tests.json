@@ -144,6 +144,10 @@
           }
         ]
       }
+    },
+    "htlc_script_hash": {
+      "type": "builtin_data",
+      "value": "B #11111111111111111111111111111111111111111111111111111111"
     }
   },
   "measurements": [
@@ -532,8 +536,31 @@
                 "value": {
                   "lovelace": 2000000
                 },
-                "is_own_input": true,
-                "datum": "@htlc_datum"
+                "is_own_input": false,
+                "datum": "@htlc_datum",
+                "address": {
+                  "type": "script",
+                  "script_hash": "@htlc_script_hash"
+                }
+              },
+              {
+                "op": "set_redeemers",
+                "redeemers": [
+                  {
+                    "purpose": {
+                      "type": "spending",
+                      "utxo_ref": "#4444444444444444444444444444444444444444444444444444444444444444:0"
+                    },
+                    "redeemer": {
+                      "constructor": 0,
+                      "fields": [
+                        {
+                          "bytes": "deadbeef"
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -692,8 +719,27 @@
                 "value": {
                   "lovelace": 2000000
                 },
-                "is_own_input": true,
-                "datum": "@htlc_datum"
+                "is_own_input": false,
+                "datum": "@htlc_datum",
+                "address": {
+                  "type": "script",
+                  "script_hash": "@htlc_script_hash"
+                }
+              },
+              {
+                "op": "set_redeemers",
+                "redeemers": [
+                  {
+                    "purpose": {
+                      "type": "spending",
+                      "utxo_ref": "#4444444444444444444444444444444444444444444444444444444444444444:0"
+                    },
+                    "redeemer": {
+                      "constructor": 1,
+                      "fields": []
+                    }
+                  }
+                ]
               }
             ]
           }
