@@ -1,0 +1,247 @@
+{
+  "evaluations": [
+    {
+      "cpu_units": 11389448,
+      "description": "Claim at time=50 with correct preimage and recipient signature should succeed",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 32208,
+      "name": "claim_well_before_timeout"
+    },
+    {
+      "cpu_units": 11389448,
+      "description": "Claim at time=99 (just before timeout=100) with correct preimage should succeed",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 32208,
+      "name": "claim_just_before_timeout"
+    },
+    {
+      "cpu_units": 10261102,
+      "description": "Refund at time=101 (just after timeout=100) with payer signature should succeed",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 28983,
+      "name": "refund_just_after_timeout"
+    },
+    {
+      "cpu_units": 10261102,
+      "description": "Refund at time=200 with payer signature should succeed",
+      "execution_result": "success",
+      "included_in_aggregates": true,
+      "memory_units": 28983,
+      "name": "refund_well_after_timeout"
+    },
+    {
+      "cpu_units": 24688,
+      "description": "Validator fails when redeemer is raw integer 0 instead of constructor 0(preimage)",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 132,
+      "name": "redeemer_integer_0"
+    },
+    {
+      "cpu_units": 24688,
+      "description": "Validator fails when redeemer is raw integer 1 instead of constructor 1()",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 132,
+      "name": "redeemer_integer_1"
+    },
+    {
+      "cpu_units": 24688,
+      "description": "Validator fails when redeemer is bytestring instead of constructor",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 132,
+      "name": "redeemer_bytestring"
+    },
+    {
+      "cpu_units": 24688,
+      "description": "Validator fails when redeemer is list [1 2 3] instead of constructor",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 132,
+      "name": "redeemer_list"
+    },
+    {
+      "cpu_units": 7580729,
+      "description": "Validator fails when Claim is constructor 0() with no preimage field",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21482,
+      "name": "redeemer_claim_without_preimage"
+    },
+    {
+      "cpu_units": 8609068,
+      "description": "Claim without recipient signature should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21807,
+      "name": "claim_missing_signature"
+    },
+    {
+      "cpu_units": 9725448,
+      "description": "Claim with only payer signature (not recipient) should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21808,
+      "name": "claim_wrong_signature_payer"
+    },
+    {
+      "cpu_units": 9725448,
+      "description": "Claim with only impostor signature (not recipient) should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21808,
+      "name": "claim_wrong_signature_impostor"
+    },
+    {
+      "cpu_units": 8026458,
+      "description": "Claim with preimage #cafebabe (hash does not match) should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21583,
+      "name": "claim_wrong_preimage"
+    },
+    {
+      "cpu_units": 8026458,
+      "description": "Claim with empty preimage (hash does not match) should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21583,
+      "name": "claim_empty_preimage"
+    },
+    {
+      "cpu_units": 7580729,
+      "description": "Claim at time=100 (boundary, must be strictly before timeout) should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21482,
+      "name": "claim_at_timeout"
+    },
+    {
+      "cpu_units": 7580729,
+      "description": "Claim at time=150 (after timeout) should fail even with correct preimage",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21482,
+      "name": "claim_after_timeout"
+    },
+    {
+      "cpu_units": 7084115,
+      "description": "Claim with from_time=50 and no upper bound (+inf) should fail; the upper bound must be finite",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21257,
+      "name": "claim_infinite_upper_bound"
+    },
+    {
+      "cpu_units": 4886802,
+      "description": "Claim with two script inputs should fail (double satisfaction attack)",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 1062,
+      "name": "claim_double_satisfaction"
+    },
+    {
+      "cpu_units": 7960722,
+      "description": "Refund without payer signature should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21582,
+      "name": "refund_missing_signature"
+    },
+    {
+      "cpu_units": 9077102,
+      "description": "Refund with only recipient signature (not payer) should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21583,
+      "name": "refund_wrong_signature_recipient"
+    },
+    {
+      "cpu_units": 9077102,
+      "description": "Refund with only impostor signature (not payer) should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21583,
+      "name": "refund_wrong_signature_impostor"
+    },
+    {
+      "cpu_units": 7378112,
+      "description": "Refund at time=50 (before timeout) should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21358,
+      "name": "refund_before_timeout"
+    },
+    {
+      "cpu_units": 7378112,
+      "description": "Refund at time=100 (boundary, must be strictly after timeout) should fail",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21358,
+      "name": "refund_at_timeout"
+    },
+    {
+      "cpu_units": 7002452,
+      "description": "Refund with no lower bound (-inf) should fail; the lower bound must be finite",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 21225,
+      "name": "refund_infinite_lower_bound"
+    },
+    {
+      "cpu_units": 4886802,
+      "description": "Refund with two script inputs should fail (double satisfaction attack)",
+      "execution_result": "success",
+      "included_in_aggregates": false,
+      "memory_units": 1062,
+      "name": "refund_double_satisfaction"
+    }
+  ],
+  "execution_environment": {
+    "evaluator": "PlutusTx.Eval-1.63.0.0"
+  },
+  "measurements": {
+    "block_cpu_budget_pct": 0.05694724,
+    "block_memory_budget_pct": 0.04473333333333333,
+    "cpu_units": {
+      "maximum": 11389448,
+      "median": 10825275,
+      "minimum": 10261102,
+      "sum": 43301100
+    },
+    "excluded": {
+      "count": 21,
+      "cpu_units": {
+        "maximum": 9725448,
+        "sum": 131685140
+      },
+      "memory_units": {
+        "maximum": 21808,
+        "sum": 325633
+      }
+    },
+    "execution_fee_lovelace": 10184,
+    "memory_units": {
+      "maximum": 32208,
+      "median": 30595,
+      "minimum": 28983,
+      "sum": 122382
+    },
+    "reference_script_fee_lovelace": 6885,
+    "script_size_bytes": 459,
+    "scripts_per_block": 1756,
+    "scripts_per_tx": 512,
+    "term_size": 486,
+    "total_fee_lovelace": 17069,
+    "tx_cpu_budget_pct": 0.11389448,
+    "tx_memory_budget_pct": 0.19519999999999998
+  },
+  "scenario": "htlc",
+  "timestamp": "2026-12-13T03:07:34Z",
+  "version": "2.0.0",
+  "notes": "Generated using UPLC-CAPE measure tool"
+}
