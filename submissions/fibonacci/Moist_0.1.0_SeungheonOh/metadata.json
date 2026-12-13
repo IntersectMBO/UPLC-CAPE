@@ -1,0 +1,26 @@
+{
+  "compiler": {
+    "name": "Moist",
+    "version": "0.1.0",
+    "commit_hash": "eccb1983e86ec4a2bbe1e4623b8cf50511367ad2"
+  },
+  "compilation_config": {
+    "optimization_level": "default",
+    "target": "uplc",
+    "flags": [],
+    "min_protocol_version": 11
+  },
+  "contributors": [
+    {
+      "name": "SeungheonOh",
+      "contact": "@SeungheonOh"
+    }
+  ],
+  "submission": {
+    "date": "2026-12-13T03:04:00Z",
+    "source_available": true,
+    "source_repository": "https://github.com/SeungheonOh/Moist",
+    "source_commit_hash": "eccb1983e86ec4a2bbe1e4623b8cf50511367ad2",
+    "implementation_notes": "Compiled from Lean 4 (@[onchain]) through Moist's formally verified MIR pipeline targeting UPLC 1.1.0 (PV11 builtin casing). IntSwitchCase compiles the 0..25 guard chain into a single PV11 Case on Integer; n >= 26 uses an O(n) linear accumulator loop seeded from fib(24), fib(25), and n < 0 returns n."
+  }
+}
