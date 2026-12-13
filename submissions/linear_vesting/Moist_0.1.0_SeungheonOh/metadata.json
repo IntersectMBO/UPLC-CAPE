@@ -1,0 +1,26 @@
+{
+  "compiler": {
+    "name": "Moist",
+    "version": "0.1.0",
+    "commit_hash": "eccb1983e86ec4a2bbe1e4623b8cf50511367ad2"
+  },
+  "compilation_config": {
+    "optimization_level": "default",
+    "target": "uplc",
+    "flags": [],
+    "min_protocol_version": 11
+  },
+  "contributors": [
+    {
+      "name": "SeungheonOh",
+      "contact": "@SeungheonOh"
+    }
+  ],
+  "submission": {
+    "date": "2026-12-13T03:04:00Z",
+    "source_available": true,
+    "source_repository": "https://github.com/SeungheonOh/Moist",
+    "source_commit_hash": "eccb1983e86ec4a2bbe1e4623b8cf50511367ad2",
+    "implementation_notes": "Compiled from Lean 4 (@[onchain]) through Moist's formally verified MIR pipeline targeting UPLC 1.1.0 (PV11 builtin casing and dropList). Decodes TxInfo fields lazily via dropList, verifies beneficiary signature and time bounds, and splits partial-unlock vs full-unlock redeemer paths to avoid unnecessary datum field projections on full unlock."
+  }
+}
